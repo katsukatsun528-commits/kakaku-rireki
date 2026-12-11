@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>価格履歴</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="価格履歴">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<meta name="theme-color" content="#1f6f8b">
+<style>
+:root{
+  --bg:#ffffff;--panel:#f4f6f8;--ink:#1b2430;--mute:#6a7686;--line:#e3e8ee;
+  --accent:#1f6f8b;--accent-ink:#ffffff;--ok:#2e7d4f;--ok-bg:#e6f4ec;--doing:#b4630a;--doing-bg:#fdf0dc;--over:#b3261e;
+  --font:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;color-scheme:light;
+}
+:root[data-t="gray"]{--bg:#e9edf1;--panel:#dbe1e7;--line:#c8d0d8;--ink:#1b2430;--mute:#59667a}
+:root[data-t="black"]{--bg:#12161b;--panel:#1d2329;--line:#2c343d;--ink:#e8edf2;--mute:#93a0ae;--accent:#4fb0cf;--accent-ink:#0b1a22;--ok:#5cc58a;--ok-bg:#15301f;--doing:#f0a24b;--doing-bg:#3a2a12;--over:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<style>
+.app{max-width:640px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header.top h1{font-size:18px;margin:0;flex:1;line-height:1.3}
+.ver{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.back{border:0;background:var(--panel);border-radius:8px;padding:6px 12px;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;font-size:14px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--over);border-color:var(--over)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.warnbar{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--doing-bg);color:var(--doing);font-size:13px;font-weight:600}
+.samplebar{margin:10px 0 0;padding:6px 10px;border-radius:8px;background:var(--panel);color:var(--mute);font-size:12px}
+</style>
+<style>
+/* list */
+.tools{display:flex;flex-direction:column;gap:10px;padding:12px 0 8px}
+.tools input[type=search]{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.cats button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 12px;font-size:14px}
+.cats button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);font-size:14px}
+.resline{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);padding:4px 0 8px;gap:8px;flex-wrap:wrap}
+.resline .btn{padding:3px 10px}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--bg);padding:10px 2px}
+.rmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.rttl{font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsub{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rprice{flex:none;text-align:right;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}
+.rprice b{font-size:15px}
+.rprice span{font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:36px 0}
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(20px + env(safe-area-inset-bottom));width:56px;height:56px;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(31,111,139,.35)}
+.chip{font-size:12px;background:var(--panel);border-radius:6px;padding:1px 8px;color:var(--mute);white-space:nowrap}
+.chip.kind{background:var(--doing-bg);color:var(--doing);font-weight:600}
+.chip.kind.k1{background:var(--ok-bg);color:var(--ok)}
+</style>
+<style>
+/* detail */
+.head{padding:16px 0 12px;border-bottom:1px solid var(--line)}
+.head h2{margin:0 0 8px;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;align-items:center}
+.facts b{color:var(--ink);font-weight:600}
+.pricebox{margin:14px 0;padding:14px;border-radius:12px;background:var(--panel)}
+.pricebox .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.pricebox .big small{font-size:13px;font-weight:600;color:var(--mute);margin-left:6px}
+.pricebox .line{font-size:14px;margin-top:4px;font-variant-numeric:tabular-nums}
+.pricebox .line b{font-size:16px}
+.sec{padding:12px 0;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.sec p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.th{position:relative;border:1px solid var(--line);border-radius:8px;padding:0;background:var(--panel);overflow:hidden;width:84px;height:84px;display:block}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .pdf{display:grid;place-items:center;height:100%;font-weight:700;color:var(--over);font-size:15px}
+.th .nm{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .x{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;padding:0;z-index:1}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li:last-child{border-bottom:0}
+.hist button{all:unset;display:flex;gap:10px;align-items:center;width:100%;cursor:pointer}
+.hist .hm{flex:1;min-width:0}
+.hist .hm div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .hm div:last-child{font-size:12px;color:var(--mute)}
+.hist .hp{text-align:right;font-variant-numeric:tabular-nums}
+.diff{font-size:12px;font-weight:700}
+.diff.up{color:var(--over)}.diff.down{color:var(--ok)}
+.histsum{font-size:13px;margin:0 0 6px;color:var(--ink)}
+/* settings */
+.sset{padding:16px 0;border-bottom:1px solid var(--line)}
+.sset h2{margin:0;font-size:16px}
+.sset .note{margin:2px 0 10px;font-size:13px;color:var(--mute)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 8px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:6px}
+.sin,.sadd input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--bg)}
+.cnt{font-size:12px;color:var(--mute);white-space:nowrap}
+.sadd{display:flex;gap:8px;margin-top:10px}
+.foot{margin-top:28px;font-size:12px;color:var(--mute);text-align:center}
+</style>
+<style>
+/* dialog / form */
+.scrim{position:fixed;inset:0;background:rgba(20,30,40,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:640px;border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow-y:auto}
+.sheet h3{margin:0;font-size:17px}
+.sheet p{margin:0;overflow-wrap:anywhere}
+.sheet label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px;min-width:0}
+.sheet input,.sheet select,.sheet textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);min-width:0}
+.sheet textarea{min-height:84px;resize:vertical}
+.sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet .bar{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap}
+.sheet .bar.split{justify-content:space-between}
+.sheet .grp{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.sheet .grp>b{font-size:13px}
+.calc{font-size:14px;background:var(--panel);border-radius:10px;padding:8px 12px;font-variant-numeric:tabular-nums}
+.calc b{font-size:16px}
+.photobtn{cursor:pointer;display:inline-block}
+.bigimg{width:100%;max-height:62vh;object-fit:contain;border-radius:8px;background:var(--panel)}
+</style>
+<script>
+/* ===== 版数 ===== */
+var APP_VERSION="v1.0",APP_DATE="2026-12-11",SAMPLE=false;
+var APPKEY="kakaku-rireki";
+
+/* ===== 設定 ===== */
+var DEFAULT_SETTINGS={theme:"white",photoMax:800,
+  cats:["工事費","保守費","修繕費","商品・機器","作業費","稟議決済"],
+  kinds:["見積","発注・契約","実績（支払済）"],
+  units:["式","台","個","本","箇所","m","㎡","枚","人工","日","月","年"],lastBackup:null};
+var settings=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+var items=[];
+
+/* ===== 日付・数値 ===== */
+var WD=["日","月","火","水","木","金","土"];
+function pad(n){return n<10?"0"+n:""+n}
+function fmtDate(ds){if(!ds)return"";var a=ds.split("-");var d=new Date(+a[0],+a[1]-1,+a[2]);return d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"("+WD[d.getDay()]+")"}
+function fmtShort(ds){if(!ds)return"";var a=ds.split("-");return (+a[1])+"/"+(+a[2])}
+function fmtYM(ds){if(!ds)return"";var a=ds.split("-");return a[0]+"/"+(+a[1])}
+function fmtStamp(iso){var d=new Date(iso);return d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"("+WD[d.getDay()]+") "+pad(d.getHours())+":"+pad(d.getMinutes())}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function nowIso(){return new Date().toISOString()}
+function uid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function yen(n){return "¥"+Math.round(n).toLocaleString("ja-JP")}
+function toNum(s){
+  s=String(s==null?"":s).replace(/[０-９．]/g,function(c){return c==="．"?".":String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[,，円¥\s]/g,"");
+  if(s==="")return null;var n=Number(s);return isNaN(n)?null:n;
+}
+function qtyStr(n){return n==null?"":(Math.round(n*100)/100).toLocaleString("ja-JP")}
+/* 単価：式のときは内訳数量があれば算出、式以外は 金額÷数量 */
+function unitPrice(it){
+  if(it.total==null)return null;
+  if(it.unit==="式"){if(it.bqty>0)return{p:it.total/it.bqty,per:it.bunit||"単位",calc:true};return null}
+  if(it.qty>0)return{p:it.total/it.qty,per:it.unit||"",calc:false};
+  return null;
+}
+function taxLabel(it){return it.tax==="incl"?"税込":"税抜"}
+
+/* ===== 保存 ===== */
+var LSK="kakaku-rireki-ls",saveFail=false,dbp=null,memOnly=false;
+function idbOpen(){
+  if(dbp)return dbp;
+  dbp=new Promise(function(res,rej){
+    if(!window.indexedDB){rej(new Error("no idb"));return}
+    try{var r=indexedDB.open(APPKEY,1);
+    r.onupgradeneeded=function(){r.result.createObjectStore("kv")};
+    r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}
+  });
+  return dbp;
+}
+function idbGet(){return idbOpen().then(function(db){return new Promise(function(res,rej){var q=db.transaction("kv").objectStore("kv").get("state");q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbPut(v){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,"state");t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)}})})}
+function applyState(o){items=o.items||[];if(o.settings)settings=Object.assign({},DEFAULT_SETTINGS,o.settings)}
+function load(cb){
+  idbGet().then(function(o){if(o)applyState(o);else seed();cb()},function(){
+    var got=false;try{var r=localStorage.getItem(LSK);if(r){applyState(JSON.parse(r));got=true}}catch(e){}
+    if(!got){seed();memOnly=true}cb();
+  });
+}
+function save(){
+  var st={items:items,settings:settings};
+  idbPut(st).then(function(){if(saveFail){saveFail=false;render()}},function(){
+    try{localStorage.setItem(LSK,JSON.stringify(st));if(saveFail){saveFail=false;render()}}catch(e){if(!memOnly){saveFail=true;render()}}
+  });
+}
+function applyTheme(){
+  var t=settings.theme||"white";
+  if(t==="auto")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"black":"white";
+  document.documentElement.setAttribute("data-t",t);
+}
+
+/* ===== 添付（写真は縮小、PDFはそのまま） ===== */
+function shrink(file,cb){
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var m=settings.photoMax||800,w=im.naturalWidth,h=im.naturalHeight,r=Math.min(1,m/Math.max(w,h));
+    var cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(w*r));cv.height=Math.max(1,Math.round(h*r));
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);cb(cv.toDataURL("image/jpeg",0.6))};
+  im.onerror=function(){URL.revokeObjectURL(url);cb(null)};im.src=url;
+}
+function addFiles(files){
+  var list=Array.prototype.slice.call(files),skipped=0;
+  (function next(){
+    if(!list.length){if(skipped)view.note="PDFは1ファイル3MBまでです。"+skipped+"件を追加できませんでした。";render();return}
+    var f=list.shift();
+    if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
+      if(f.size>3*1024*1024){skipped++;next();return}
+      var fr=new FileReader();fr.onload=function(){view.dlg.f.atts.push({id:uid(),name:f.name,type:"pdf",src:fr.result});next()};fr.onerror=next;fr.readAsDataURL(f);
+    }else{shrink(f,function(u){if(u)view.dlg.f.atts.push({id:uid(),name:f.name||"写真.jpg",type:"image",src:u});next()})}
+  })();
+}
+function openPdf(a){
+  try{var b64=a.src.split(",")[1],bin=atob(b64),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));var w=window.open(url,"_blank");
+    if(!w){view.dlg={type:"msg",text:"PDFを開けませんでした。本番版（ホーム画面のアプリ）で開き直してください。"};render()}
+  }catch(e){view.dlg={type:"msg",text:"PDFを開けませんでした。"};render()}
+}
+
+/* ===== 検索・集計 ===== */
+function find(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i];return null}
+function uniq(f){var s={},o=[];items.forEach(function(c){var v=c[f];if(v&&!s[v]){s[v]=1;o.push(v)}});return o.sort()}
+function norm(s){return String(s||"").replace(/[\s　]+/g,"").toLowerCase()}
+function hay(it){return norm([it.title,it.cat,it.kind,it.target,it.vendor,it.contact,it.detail,it.memo,it.total!=null?it.total:"",(it.atts||[]).map(function(a){return a.name}).join(" ")].join(" "))}
+var view={name:"list",id:null,q:"",catf:"all",vendorf:"",targetf:"",kindf:"",sort:"new",dlg:null,note:""};
+function filtered(){
+  var words=view.q.trim().split(/[\s　]+/).filter(Boolean).map(norm);
+  var list=items.filter(function(it){
+    if(view.catf!=="all"&&(it.cat||"")!==(view.catf==="__none"?"":view.catf))return false;
+    if(view.vendorf&&it.vendor!==view.vendorf)return false;
+    if(view.targetf&&it.target!==view.targetf)return false;
+    if(view.kindf&&it.kind!==view.kindf)return false;
+    if(words.length){var h=hay(it);for(var i=0;i<words.length;i++)if(h.indexOf(words[i])<0)return false}
+    return true;
+  });
+  var s=view.sort;
+  list.sort(function(a,b){
+    if(s==="hi")return (b.total||0)-(a.total||0);
+    if(s==="lo")return (a.total||0)-(b.total||0);
+    if(s==="name")return String(a.title).localeCompare(String(b.title),"ja")||((a.date||"")<(b.date||"")?1:-1);
+    var d=(b.date||"").localeCompare(a.date||"");return d||(b.created||"").localeCompare(a.created||"");
+  });
+  return list;
+}
+</script>
+<script>
+/* ===== 画面 ===== */
+var app=document.getElementById("app");
+function verTag(){return '<span class="ver">'+esc(APP_VERSION)+' / '+esc(APP_DATE)+(SAMPLE?' (サンプル)':'')+'</span>'}
+function render(){
+  var q=document.getElementById("q");
+  var html=view.name==="list"?renderList():(view.name==="settings"?renderSettings():renderDetail());
+  var warn=saveFail?'<div class="warnbar">保存できませんでした。添付が多すぎる可能性があります。古い添付を外してください。</div>':"";
+  var mem=(memOnly&&SAMPLE)?'<div class="samplebar">このプレビューでは、閉じるとデータが消えます（本番版は端末に保存されます）。</div>':"";
+  app.innerHTML=warn+mem+html+(view.dlg?renderDlg():"");
+  applyTheme();
+  if(view.dlg&&view.dlg.type==="item")updateCalc();
+}
+function opt(list,sel,blank){return (blank!==undefined?'<option value="">'+esc(blank)+'</option>':'')+list.map(function(v){return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(v)+'</option>'}).join("")}
+function kindChip(it){if(!it.kind)return"";var i=settings.kinds.indexOf(it.kind);return '<span class="chip kind'+(i>=1?' k1':'')+'">'+esc(it.kind)+'</span>'}
+
+function renderList(){
+  var list=filtered();
+  var h='<header class="top"><h1>価格履歴</h1>'+verTag()+'<button class="back" data-act="settings" aria-label="設定">設定</button></header>';
+  h+='<div class="tools"><input type="search" id="q" placeholder="名前・業者・対象・詳細・品番などで検索" value="'+esc(view.q)+'" aria-label="検索">';
+  h+='<div class="cats">'+catBtn("all","すべて")+settings.cats.map(function(c){return catBtn(c,c)}).join("")+catBtn("__none","未分類")+'</div>';
+  h+='<div class="filters"><select data-fsel="vendorf" aria-label="業者名で絞り込み">'+opt(uniq("vendor"),view.vendorf,"業者：すべて")+'</select>'+
+    '<select data-fsel="targetf" aria-label="対象で絞り込み">'+opt(uniq("target"),view.targetf,"対象：すべて")+'</select>'+
+    '<select data-fsel="kindf" aria-label="種別で絞り込み">'+opt(settings.kinds,view.kindf,"種別：すべて")+'</select>'+
+    '<select data-fsel="sort" aria-label="並び順">'+[["new","日付が新しい順"],["hi","金額が高い順"],["lo","金額が安い順"],["name","名前順"]].map(function(o){return '<option value="'+o[0]+'"'+(view.sort===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join("")+'</select></div></div>';
+  var active=view.q||view.catf!=="all"||view.vendorf||view.targetf||view.kindf;
+  h+='<div class="resline"><span>'+list.length+'件'+(list.length!==items.length?'（全'+items.length+'件）':'')+'</span>'+
+    (active?'<button class="btn small" data-act="clearf">絞り込みを解除</button>':'')+
+    (list.length?'<span><button class="btn small" data-act="xlsxlist">Excelで保存</button> <button class="btn small" data-act="copylist">コピー</button></span>':'')+'</div>';
+  if(!list.length)h+='<div class="empty">'+(items.length?'該当する価格がありません。':'まだ登録がありません。右下の「＋」から登録します。')+'</div>';
+  else h+='<ul class="rows">'+list.map(rowHtml).join("")+'</ul>';
+  h+='<button class="fab" data-act="new" aria-label="新しく登録">＋</button>';
+  return h;
+}
+function catBtn(k,label){return '<button data-catf="'+esc(k)+'" aria-pressed="'+(view.catf===k)+'">'+esc(label)+'</button>'}
+function rowHtml(it){
+  var up=unitPrice(it);
+  var sub=[it.cat||"未分類",it.vendor,it.target].filter(Boolean).join("・");
+  return '<li><button class="row" data-open="'+esc(it.id)+'"><div class="rmain"><span class="rttl">'+esc(it.title)+'</span><span class="rsub">'+esc(sub)+'</span></div>'+
+    '<div class="rprice"><b>'+(it.total!=null?yen(it.total):'-')+'</b><span>'+(up?yen(up.p)+'/'+esc(up.per)+' ・ ':'')+fmtShort(it.date)+'</span></div></button></li>';
+}
+
+function renderDetail(){
+  var it=find(view.id);if(!it){view.name="list";return renderList()}
+  var up=unitPrice(it);
+  var h='<header class="top"><button class="back" data-act="back">← 一覧</button><h1></h1>'+verTag()+'</header>';
+  h+='<div class="head"><h2>'+esc(it.title)+'</h2><div class="facts">'+kindChip(it)+
+    (it.cat?'<span>分類 <b>'+esc(it.cat)+'</b></span>':'<span>分類 <b>未分類</b></span>')+
+    (it.date?'<span>日付 <b>'+fmtDate(it.date)+'</b></span>':'')+'</div>'+
+    '<div class="facts" style="margin-top:6px">'+(it.vendor?'<span>業者 <b>'+esc(it.vendor)+'</b></span>':'')+(it.contact?'<span>担当 <b>'+esc(it.contact)+'</b></span>':'')+(it.target?'<span>対象 <b>'+esc(it.target)+'</b></span>':'')+'</div></div>';
+  h+='<div class="pricebox"><div class="big">'+(it.total!=null?yen(it.total):'-')+'<small>'+taxLabel(it)+'</small></div>'+
+    '<div class="line">数量 <b>'+qtyStr(it.qty)+' '+esc(it.unit||"")+'</b>'+(it.unit==="式"&&it.bqty>0?'　内訳 <b>'+qtyStr(it.bqty)+' '+esc(it.bunit||"")+'</b>':'')+'</div>'+
+    (up?'<div class="line">単価 <b>'+yen(up.p)+' /'+esc(up.per)+'</b>'+(up.calc?'（1式から算出）':'')+'</div>':'')+'</div>';
+  if(it.detail)h+='<div class="sec"><h3>詳細</h3><p>'+esc(it.detail)+'</p></div>';
+  if(it.memo)h+='<div class="sec"><h3>メモ</h3><p>'+esc(it.memo)+'</p></div>';
+  if(it.atts&&it.atts.length)h+='<div class="sec"><h3>添付（見積書など）</h3><div class="thumbs">'+it.atts.map(function(a){return attThumb(a,'data-att="'+esc(it.id)+':'+esc(a.id)+'"')}).join("")+'</div></div>';
+  h+=histHtml(it);
+  h+='<div class="actions"><button class="btn primary" data-act="edit">編集</button><button class="btn" data-act="dup">コピーして新しい価格を登録</button><button class="btn danger" data-act="del">削除</button></div>';
+  h+='<div class="foot">登録 '+fmtStamp(it.created)+(it.updated&&it.updated!==it.created?' ／ 更新 '+fmtStamp(it.updated):'')+'</div>';
+  return h;
+}
+function attThumb(a,attr,x){
+  return '<div style="position:relative"><button class="th" '+attr+' type="button" aria-label="'+esc(a.name)+'">'+(a.type==="image"?'<img src="'+a.src+'" alt="">':'<span class="pdf">PDF</span>')+'<span class="nm">'+esc(a.name)+'</span></button>'+(x||"")+'</div>';
+}
+/* 同じ名前の過去・他店の価格 */
+function histHtml(it){
+  var key=norm(it.title);
+  var same=items.filter(function(o){return o.id!==it.id&&norm(o.title)===key}).sort(function(a,b){return (b.date||"").localeCompare(a.date||"")});
+  if(!same.length)return "";
+  var up=unitPrice(it),useUnit=!!up;
+  var vals=[];
+  if(up)vals.push({p:up.p,per:up.per});
+  same.forEach(function(o){var u=unitPrice(o);if(useUnit&&u&&u.per===up.per)vals.push({p:u.p,per:u.per})});
+  var sum="";
+  if(useUnit&&vals.length>=2){var mn=Math.min.apply(null,vals.map(function(v){return v.p})),mx=Math.max.apply(null,vals.map(function(v){return v.p}));
+    sum='<p class="histsum">単価（/'+esc(up.per)+'）の幅：<b>'+yen(mn)+'</b> 〜 <b>'+yen(mx)+'</b>（この価格を含む'+vals.length+'件）</p>'}
+  else{var all=[it].concat(same).filter(function(o){return o.total!=null}).map(function(o){return o.total});
+    if(all.length>=2)sum='<p class="histsum">金額の幅：<b>'+yen(Math.min.apply(null,all))+'</b> 〜 <b>'+yen(Math.max.apply(null,all))+'</b>（この価格を含む'+all.length+'件）</p>'}
+  var h='<div class="sec"><h3>同じ名前の価格履歴（'+same.length+'件）</h3>'+sum+'<ul class="hist">';
+  same.forEach(function(o){
+    var u=unitPrice(o),d="";
+    if(up&&u&&u.per===up.per&&u.p>0){var pc=Math.round((up.p-u.p)/u.p*100);d=' <span class="diff '+(pc>0?'up':'down')+'">今回は'+(pc>0?'+':'')+pc+'%</span>';if(pc===0)d=""}
+    h+='<li><button data-open="'+esc(o.id)+'"><div class="hm"><div>'+esc(fmtYM(o.date))+'　'+esc([o.target,o.vendor].filter(Boolean).join("・")||"-")+'</div><div>'+esc(o.kind||"")+' '+qtyStr(o.qty)+esc(o.unit||"")+'</div></div>'+
+      '<div class="hp"><b>'+(o.total!=null?yen(o.total):'-')+'</b><div style="font-size:12px;color:var(--mute)">'+(u?yen(u.p)+'/'+esc(u.per):'')+d+'</div></div></button></li>';
+  });
+  return h+'</ul></div>';
+}
+
+function renderSettings(){
+  var h='<header class="top"><button class="back" data-act="back">← 一覧</button><h1>設定</h1>'+verTag()+'</header>';
+  h+='<section class="sset"><h2>背景の色</h2><p class="note">画面全体の明るさを選びます。</p><div class="seg" role="group" aria-label="背景の色">'+
+    [["white","白"],["gray","グレー"],["black","黒"],["auto","端末に合わせる"]].map(function(o){return '<button data-bg="'+o[0]+'" aria-pressed="'+((settings.theme||"white")===o[0])+'">'+o[1]+'</button>'}).join("")+'</div></section>';
+  var n=0,b=0;items.forEach(function(it){(it.atts||[]).forEach(function(a){n++;b+=a.src.length})});
+  h+='<section class="sset"><h2>写真の大きさ</h2><p class="note">見積書の写真を縮小して保存します。PDFは縮小されません。変更は、これから追加する写真に反映されます。現在 添付'+n+'件・約'+Math.round(b*0.75/1024)+'KB。</p><div class="seg" role="group" aria-label="写真の大きさ">'+
+    [[640,"小"],[800,"標準"],[1024,"大"]].map(function(o){return '<button data-pm="'+o[0]+'" aria-pressed="'+((settings.photoMax||800)===o[0])+'">'+o[1]+'（長辺'+o[0]+'px）</button>'}).join("")+'</div></section>';
+  h+=settingsSection("cats","分類","名前を変えると、その分類の価格も同じ名前に変わります。削除すると「未分類」になります。");
+  h+=settingsSection("kinds","種別","見積・発注・実績など、その価格がどの段階のものかを表します。");
+  h+=settingsSection("units","単位","数量の単位です。「式」を選ぶと、内訳数量から単価を算出できます。");
+  h+='<section class="sset"><h2>Markdownから読み込む</h2><p class="note">Obsidianの価格メモ（日付・業者名・内容・価格・備考）を読み込みます。「業者名::竹屋」の書き方、「日付：」の項目書き、表形式に対応します。取り込む前に内容を確認できます。</p><div class="actions" style="margin:0"><button class="btn primary" data-act="mdopen">Markdownを読み込む</button></div></section>';
+  h+='<section class="sset"><h2>Excelで書き出す</h2><p class="note">全件のシートと、分類ごとのシートを作ります。金額・数量・単価は数値で入るので、Excelで集計できます。バックアップ（復元用）とは別のものです。添付は枚数だけが入ります。</p><div class="actions" style="margin:0"><button class="btn primary" data-act="xlsxall">Excelで書き出す（全件）</button></div></section>';
+  h+='<section class="sset"><h2>バックアップ</h2><p class="note">'+(settings.lastBackup?'最後のバックアップ：'+fmtStamp(settings.lastBackup)+'。':'まだバックアップしていません。')+
+    'JSONは添付も含めて全データを保存します。保存先は、iPhoneの「ファイル」でiCloud Driveを選べます。</p><div class="actions" style="margin:0">'+
+    '<button class="btn primary" data-act="jsonsave">バックアップを保存</button><button class="btn" data-act="jsoncopy">バックアップをコピー</button>'+
+    '<label class="btn photobtn">バックアップから復元<input type="file" id="restore" accept=".json,application/json" hidden></label></div></section>';
+  if(SAMPLE)h+='<section class="sset"><h2>サンプルデータ</h2><p class="note">テスト版のみの項目です。本番版には入りません。</p><div class="actions" style="margin:0"><button class="btn" data-act="reseed">サンプルを入れ直す</button><button class="btn danger" data-act="wipe">すべて消す</button></div></section>';
+  h+='<div class="foot">データはこの端末の中に保存されます。</div>';
+  return h;
+}
+function settingsSection(key,title,note){
+  var arr=settings[key];
+  var h='<section class="sset"><h2>'+title+'</h2><p class="note">'+note+'</p><ul class="slist">';
+  arr.forEach(function(v,i){
+    var cnt=items.filter(function(c){return (key==="cats"?c.cat:key==="kinds"?c.kind:c.unit)===v}).length;
+    h+='<li class="srow"><input class="sin" data-ren="'+key+':'+i+'" value="'+esc(v)+'" aria-label="'+title+'の名前"><span class="cnt">'+cnt+'件</span>'+
+      '<button class="btn small" data-mv="'+key+':'+i+':-1"'+(i===0?' disabled':'')+' aria-label="上へ">↑</button>'+
+      '<button class="btn small" data-mv="'+key+':'+i+':1"'+(i===arr.length-1?' disabled':'')+' aria-label="下へ">↓</button>'+
+      '<button class="btn small" data-rm="'+key+':'+i+'">削除</button></li>';
+  });
+  return h+'</ul><div class="sadd"><input id="add-'+key+'" placeholder="'+title+'を追加" aria-label="'+title+'を追加"><button class="btn primary small" data-add="'+key+'">追加</button></div></section>';
+}
+</script>
+<script>
+/* ===== ダイアログ・入力画面 ===== */
+function blankForm(){return {id:null,title:"",cat:settings.cats[0]||"",kind:settings.kinds[0]||"",date:todayStr(),target:"",vendor:"",contact:"",detail:"",total:"",tax:"excl",qty:"1",unit:"式",bqty:"",bunit:"台",memo:"",atts:[]}}
+function formFrom(it){return {id:it.id,title:it.title,cat:it.cat||"",kind:it.kind||"",date:it.date||"",target:it.target||"",vendor:it.vendor||"",contact:it.contact||"",detail:it.detail||"",total:it.total!=null?String(it.total):"",tax:it.tax||"excl",qty:it.qty!=null?String(it.qty):"",unit:it.unit||"式",bqty:it.bqty!=null?String(it.bqty):"",bunit:it.bunit||"台",memo:it.memo||"",atts:(it.atts||[]).slice()}}
+function syncForm(){
+  var f=view.dlg&&view.dlg.f;if(!f)return;
+  ["title","cat","kind","date","target","vendor","contact","detail","total","tax","qty","unit","bqty","bunit","memo"].forEach(function(k){var e=document.getElementById("i-"+k);if(e)f[k]=e.value});
+}
+function updateCalc(){
+  var e=document.getElementById("i-calc");if(!e)return;
+  var unit=document.getElementById("i-unit").value;
+  var bb=document.getElementById("i-bbox");if(bb)bb.style.display=unit==="式"?"":"none";
+  var o={total:toNum(document.getElementById("i-total").value),qty:toNum(document.getElementById("i-qty").value),unit:unit,bqty:toNum(document.getElementById("i-bqty").value),bunit:document.getElementById("i-bunit").value};
+  var u=unitPrice(o);
+  e.innerHTML=u?'単価 <b>'+yen(u.p)+' /'+esc(u.per)+'</b>（自動計算）':(unit==="式"?'1式の内訳（台数など）を入れると、単価を自動計算します。':'金額と数量を入れると、単価を自動計算します。');
+}
+function renderDlg(){
+  var d=view.dlg,h='<div class="scrim" data-act="dlgclose"><div class="sheet" role="dialog" aria-modal="true">';
+  if(d.type==="item"){
+    var f=d.f;
+    h+='<h3>'+(f.id?'価格を編集':'価格を登録')+'</h3>';
+    h+='<label>名前（価格名・工事名・商品名）<input id="i-title" value="'+esc(f.title)+'" placeholder="例：パッケージエアコン入替工事"></label>';
+    h+='<div class="two"><label>分類<select id="i-cat">'+opt(settings.cats,f.cat,"未分類")+'</select></label><label>種別<select id="i-kind">'+opt(settings.kinds,f.kind,"指定なし")+'</select></label></div>';
+    h+='<div class="two"><label>日付（見積日など）<input type="date" id="i-date" value="'+esc(f.date)+'"></label><label>対象（店舗名など）<input id="i-target" list="dl-target" value="'+esc(f.target)+'"></label></div>';
+    h+='<div class="two"><label>業者名<input id="i-vendor" list="dl-vendor" value="'+esc(f.vendor)+'"></label><label>担当者<input id="i-contact" list="dl-contact" value="'+esc(f.contact)+'"></label></div>';
+    h+='<label>詳細（工事内容・台数・規格・品番など）<textarea id="i-detail">'+esc(f.detail)+'</textarea></label>';
+    h+='<div class="grp"><b>金額・数量</b><div class="two"><label>金額（円）<input id="i-total" inputmode="numeric" value="'+esc(f.total)+'" placeholder="例：1850000"></label><label>税<select id="i-tax"><option value="excl"'+(f.tax!=="incl"?' selected':'')+'>税抜</option><option value="incl"'+(f.tax==="incl"?' selected':'')+'>税込</option></select></label></div>'+
+      '<div class="two"><label>数量<input id="i-qty" inputmode="decimal" value="'+esc(f.qty)+'"></label><label>単位<select id="i-unit">'+opt(settings.units,f.unit)+'</select></label></div>'+
+      '<div id="i-bbox" class="two"><label>1式の内訳数量（任意）<input id="i-bqty" inputmode="decimal" value="'+esc(f.bqty)+'" placeholder="例：8"></label><label>内訳の単位<select id="i-bunit">'+opt(settings.units.filter(function(u){return u!=="式"}),f.bunit)+'</select></label></div>'+
+      '<div class="calc" id="i-calc"></div></div>';
+    h+='<label>メモ<textarea id="i-memo" style="min-height:60px">'+esc(f.memo)+'</textarea></label>';
+    h+='<div><div style="font-size:13px;color:var(--mute)">添付（見積書の写真・PDF）</div><div class="thumbs">'+f.atts.map(function(a,i){return attThumb(a,'data-attf="'+i+'"','<button class="x" data-rmatt="'+i+'" aria-label="外す" type="button">×</button>')}).join("")+
+      '</div><div style="margin-top:8px"><label class="btn photobtn">写真・PDFを追加<input type="file" id="attfile" accept="image/*,application/pdf" multiple hidden></label></div>'+(view.note?'<p style="color:var(--doing);font-size:13px;margin-top:6px">'+esc(view.note)+'</p>':'')+'</div>';
+    h+='<datalist id="dl-vendor">'+uniq("vendor").map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist><datalist id="dl-target">'+uniq("target").map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist><datalist id="dl-contact">'+uniq("contact").map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist>';
+    h+='<div class="bar"><button class="btn" data-act="dlgclose-btn">キャンセル</button><button class="btn primary" data-act="itemsave">保存する</button></div>';
+  }else if(d.type==="mdin"){
+    h+='<h3>Markdownから読み込む</h3><p style="font-size:13px;color:var(--mute)">ファイル（.md / .txt）を選ぶか、メモの文章を貼り付けます。</p><label class="btn photobtn" style="text-align:center">ファイルを選ぶ<input type="file" id="mdfile" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden></label><label>または、ここに貼り付け<textarea id="md-text" style="min-height:140px;font-size:13px" placeholder="日付：2026-12-01&#10;業者名：〇〇設備&#10;内容：…&#10;価格：120,000円&#10;備考：…"></textarea></label><div class="bar"><button class="btn" data-act="dlgclose-btn">キャンセル</button><button class="btn primary" data-act="mdparse">読み込む</button></div>';
+  }else if(d.type==="mdprev"){
+    var r=d.r;
+    h+='<h3>読み込み内容の確認</h3><p><b>'+r.items.length+'件</b>を読み取りました。'+(r.dup?'（登録済みと同じ '+r.dup+'件は除きます）':'')+(r.nodate?' 日付が読めなかったもの '+r.nodate+'件。':'')+(r.noprice?' 価格が読めなかったもの '+r.noprice+'件。':'')+'</p>';
+    h+='<ul class="hist">'+r.items.slice(0,6).map(function(it){return '<li><div class="hm" style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>'+esc(it.title)+'</b></div><div style="font-size:12px;color:var(--mute)">'+esc(fmtShortFull(it.date)||"日付なし")+'　'+esc(it.vendor||"業者なし")+(it.cat?'　'+esc(it.cat):'')+(it.target?'　['+esc(it.target)+']':'')+'　'+qtyStr(it.qty)+esc(it.unit)+(it.memo?'　備考あり':'')+'</div></div><div class="hp"><b>'+(it.total!=null?yen(it.total):'価格なし')+'</b></div></li>'}).join("")+'</ul>'+(r.items.length>6?'<p style="font-size:12px;color:var(--mute)">ほか '+(r.items.length-6)+'件</p>':'');
+    h+='<div class="two"><label>分類（まとめて設定）<select id="m-cat">'+opt(settings.cats,"","未分類")+'</select></label><label>種別（まとめて設定）<select id="m-kind">'+opt(settings.kinds,settings.kinds[settings.kinds.length-1]||"","指定なし")+'</select></label></div>';
+    h+='<div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn primary" data-act="mdyes"'+(r.items.length?'':' disabled')+'>'+r.items.length+'件を取り込む</button></div>';
+  }else if(d.type==="del"){
+    var di=find(d.id);h+='<h3>この価格を削除しますか？</h3><p>「'+esc(di?di.title:"")+'」を削除します。元に戻せません。</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn danger" data-act="delyes">削除する</button></div>';
+  }else if(d.type==="rm"){
+    var rp=d.ref.split(":"),nm=settings[rp[0]][+rp[1]];
+    h+='<h3>「'+esc(nm)+'」を削除しますか？</h3><p>'+(rp[0]==="cats"?'この分類の価格は「未分類」になります。':'すでに登録した価格の表示は変わりません。')+'</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn danger" data-act="rmyes">削除する</button></div>';
+  }else if(d.type==="att"){
+    h+='<h3>'+esc(d.a.name)+'</h3><img class="bigimg" src="'+d.a.src+'" alt="'+esc(d.a.name)+'"><div class="bar"><button class="btn primary" data-act="dlgclose-btn">閉じる</button></div>';
+  }else if(d.type==="restore"){
+    h+='<h3>バックアップから復元しますか？</h3><p>価格 '+d.data.items.length+'件を読み込みます。今のデータ（'+items.length+'件）は置き換わります。</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn primary" data-act="restoreyes">復元する</button></div>';
+  }else if(d.type==="wipe"){
+    h+='<h3>すべて消しますか？</h3><p>登録した価格 '+items.length+'件をすべて消します。元に戻せません。</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn danger" data-act="wipeyes">すべて消す</button></div>';
+  }else if(d.type==="copy"){
+    h+='<h3>'+esc(d.title)+'</h3><p style="font-size:13px;color:var(--mute)">自動でコピーできませんでした。下の文字を長押しして、すべて選択してコピーしてください。</p><textarea readonly style="min-height:160px;font-size:12px">'+esc(d.text)+'</textarea><div class="bar"><button class="btn primary" data-act="dlgclose-btn">閉じる</button></div>';
+  }else{
+    h+='<p>'+esc(d.text)+'</p><div class="bar"><button class="btn primary" data-act="dlgclose-btn">閉じる</button></div>';
+  }
+  return h+'</div></div>';
+}
+
+/* ===== 書き出し・バックアップ ===== */
+function download(name,blob){
+  try{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},4000);return true}catch(e){return false}
+}
+function stampName(){var d=new Date();return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())}
+function markBackup(){settings.lastBackup=nowIso();save()}
+function tsvList(list){
+  function c(x){return String(x==null?"":x).replace(/[\t\r\n]+/g," ")}
+  var rows=[["日付","種別","分類","名前","対象","業者名","担当者","詳細","数量","単位","金額","税","単価","単価の単位","メモ"]];
+  list.forEach(function(it){var u=unitPrice(it);rows.push([it.date,it.kind,it.cat,it.title,it.target,it.vendor,it.contact,it.detail,it.qty,it.unit,it.total,taxLabel(it),u?Math.round(u.p):"",u?u.per:"",it.memo])});
+  return rows.map(function(r){return r.map(c).join("\t")}).join("\n");
+}
+function copyText(txt,title,btn){
+  function fail(){view.dlg={type:"copy",title:title,text:txt};render()}
+  function ok(){if(btn){var o=btn.textContent;btn.textContent="コピーしました";setTimeout(function(){btn.textContent=o},1800)}}
+  try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}
+}
+
+/* ===== Excel(.xlsx)を外部ライブラリなしで作る ===== */
+function crc32(u8){
+  var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}
+  var c2=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c2=t[(c2^u8[i])&255]^(c2>>>8);return (c2^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  var enc=new TextEncoder(),parts=[],cd=[],off=0;
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data),sz=data.length;
+    var lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,data);
+    var ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz;
+  });
+  var cds=0;cd.forEach(function(x){cds+=x.length});
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cds,true);end.setUint32(16,off,true);
+  return new Blob(parts.concat(cd,[new Uint8Array(end.buffer)]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xe(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sheetXml(rows,widths,styleFn){
+  var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>'+
+    widths.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join("")+'</cols><sheetData>';
+  rows.forEach(function(r,ri){
+    x+='<row r="'+(ri+1)+'">';
+    r.forEach(function(v,ci){
+      if(v===""||v==null)return;
+      var st=styleFn?styleFn(ri,ci):0,ref=String.fromCharCode(65+ci)+(ri+1);
+      x+=typeof v==="number"?'<c r="'+ref+'" s="'+st+'"><v>'+v+'</v></c>':'<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>';
+    });
+    x+='</row>';
+  });
+  return x+'</sheetData></worksheet>';
+}
+var STYLES_XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Meiryo UI"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Meiryo UI"/></font><font><b/><sz val="11"/><name val="Meiryo UI"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6F8B"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+var XCOLS=["日付","種別","分類","名前","対象","業者名","担当者","詳細","数量","単位","金額","税","単価","単価の単位","メモ","添付"];
+function itemRowsX(list){
+  var rows=[XCOLS];
+  list.forEach(function(it){var u=unitPrice(it);
+    rows.push([it.date?fmtDate(it.date):"",it.kind||"",it.cat||"未分類",it.title,it.target||"",it.vendor||"",it.contact||"",it.detail||"",it.qty==null?"":it.qty,it.unit||"",it.total==null?"":it.total,taxLabel(it),u?Math.round(u.p):"",u?u.per:"",it.memo||"",(it.atts&&it.atts.length)?it.atts.length+"枚":""])});
+  return rows;
+}
+function sheetNameX(b,used){b=String(b).replace(/[\[\]:*?\/\\]/g,"").slice(0,28)||"シート";var n=b,i=2;while(used[n]){n=b+"_"+i;i++}used[n]=1;return n}
+function buildXlsx(list){
+  var used={},sheets=[],W=[16,12,10,30,10,14,10,40,8,6,12,6,10,8,30,6];
+  function sty(r,ci){return r===0?1:(ci===7||ci===14?3:(ci===8||ci===10||ci===12?4:0))}
+  function add(name,arr){sheets.push({name:sheetNameX(name,used),xml:sheetXml(itemRowsX(arr),W,sty)})}
+  add("全件",list);
+  settings.cats.concat([""]).forEach(function(c){var arr=list.filter(function(it){return (it.cat||"")===c});if(arr.length)add(c||"未分類",arr)});
+  var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+    sheets.map(function(x,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join("")+'</Types>';
+  var wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+    sheets.map(function(x,i){return '<sheet name="'+xe(x.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join("")+'</sheets></workbook>';
+  var wr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    sheets.map(function(x,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join("")+
+    '<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  var rr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  var files=[{name:"[Content_Types].xml",text:ct},{name:"_rels/.rels",text:rr},{name:"xl/workbook.xml",text:wb},{name:"xl/_rels/workbook.xml.rels",text:wr},{name:"xl/styles.xml",text:STYLES_XML}];
+  sheets.forEach(function(x,i){files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",text:x.xml})});
+  return zipStore(files);
+}
+function doXlsx(list,label){
+  if(!list.length){view.dlg={type:"msg",text:"書き出す価格がありません。"};render();return}
+  download("価格履歴"+label+"_"+stampName()+".xlsx",buildXlsx(list));
+  if(SAMPLE){view.dlg={type:"msg",text:"プレビュー画面ではファイルの保存ができません。本番版（ホーム画面のアプリ）では、Excelファイルとして保存されます。"};render()}
+}
+
+/* ===== Markdown読み込み ===== */
+var MDKEYS={date:["日付","日","年月日","日時"],vendor:["業者名","業者","会社名","会社","取引先","店名"],title:["内容","件名","品名","名前","工事名","案件","項目"],total:["価格","金額","費用","料金","代金","見積額","単価"],memo:["備考","メモ","コメント","補足"],target:["対象","店舗","場所"],cat:["分類","区分","カテゴリ"],detail:["詳細","規格","品番"]};
+function mdKey(k){k=k.replace(/[\s　*_`]/g,"");for(var f in MDKEYS)if(MDKEYS[f].indexOf(k)>=0)return f;return null}
+function zen(s){return String(s==null?"":s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[，]/g,",").replace(/[．]/g,".").replace(/[／]/g,"/").replace(/[－ー−]/g,function(c){return c==="ー"?"ー":"-"})}
+function mdDate(s){
+  s=zen(s);var m=s.match(/(\d{4})\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})/);
+  if(m)return m[1]+"-"+pad(+m[2])+"-"+pad(+m[3]);
+  m=s.match(/(\d{4})\s*[-\/.年]\s*(\d{1,2})/);if(m)return m[1]+"-"+pad(+m[2])+"-01";
+  return "";
+}
+function mdPrice(s){
+  s=zen(s);var tax=/税込/.test(s)?"incl":"excl",n=null,m=s.match(/([\d][\d,]*(?:\.\d+)?)\s*万/);
+  if(m)n=Math.round(parseFloat(m[1].replace(/,/g,""))*10000);
+  else{m=s.match(/\d[\d,]*(?:\.\d+)?/);if(m)n=Math.round(parseFloat(m[0].replace(/,/g,"")))}
+  return {total:n,tax:tax};
+}
+function mdClean(s){return String(s||"").replace(/<br\s*\/?>/gi,"\n").replace(/\*\*|__/g,"").replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g,"$2").trim()}
+function parseMd(text){
+  var lines=text.replace(/\r/g,"").split("\n"),raw=[],cur=null,last=null,pend=null,i;
+  function push(){if(cur&&Object.keys(cur).some(function(k){return k!=="dateH"&&k!=="timeH"}))raw.push(cur);cur=null;last=null}
+  function start(){if(!cur){cur={};if(pend){cur.dateH=pend.d;cur.timeH=pend.t}}}
+  for(i=0;i<lines.length;i++){
+    var ln=lines[i];
+    if(/^\s*\|/.test(ln)){
+      push();
+      var cells=function(l){return l.trim().replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim()})};
+      var hdr=cells(ln),map=hdr.map(mdKey);
+      if(i+1<lines.length&&/^\s*\|[\s:\-|]+\|?\s*$/.test(lines[i+1])&&map.some(function(x){return x})){
+        i+=2;
+        while(i<lines.length&&/^\s*\|/.test(lines[i])){var cs=cells(lines[i]),o={};map.forEach(function(k,j){if(k&&cs[j])o[k]=cs[j]});if(Object.keys(o).length)raw.push(o);i++}
+        i--;
+      }
+      continue;
+    }
+    var z=zen(ln);
+    if(/^\s*(#{1,6}\s*)?\**\s*\d{4}\s*[-\/.年]\s*\d{1,2}\s*[-\/.月]\s*\d{1,2}/.test(z)&&!/[:：]{2}/.test(z)){
+      push();var tm=z.match(/(\d{1,2}):(\d{2})/);pend={d:mdDate(z),t:tm?pad(+tm[1])+":"+tm[2]:""};continue;
+    }
+    var m=ln.match(/^[\s>*\-+]*\**\s*([^:：\s*|][^:：*|]{0,10}?)\s*\**\s*[:：]{1,2}\s*\**\s*(.*)$/),k=m?mdKey(m[1]):null;
+    if(k){
+      if(k==="date"&&cur&&cur.date)push();
+      start();
+      cur[k]=(cur[k]?cur[k]+"\n":"")+m[2];last=k;continue;
+    }
+    if(/^\s*$/.test(ln)||/^\s*#{1,6}\s/.test(ln)||/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(ln)){push();if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(ln))pend=null;continue}
+    if(cur&&last)cur[last]+="\n"+ln.trim();
+  }
+  push();
+  var res={items:[],dup:0,nodate:0,noprice:0,units:[],cats:[]},seen={};
+  items.forEach(function(x){seen[[x.date,x.time||"",x.vendor,x.title,x.total].join("|")]=1});
+  var QRE=/^([0-9][0-9,.]*)\s*(本|個|台|枚|キロ|kg|g|箱|袋|式|m|㎡|箇所|セット|缶|人|日|月|年|ケース|パック|L|リットル|巻|組|着|足)$/i;
+  raw.forEach(function(o){
+    if(!o.title&&!o.total&&!o.vendor)return;
+    var p=o.total!=null?mdPrice(o.total):{total:null,tax:"excl"};
+    var tl=mdClean(o.title).split("\n").map(function(s){return s.trim()}).filter(Boolean),detail=mdClean(o.detail),qty=1,unit="式";
+    if(tl.length){var q=zen(tl[tl.length-1]).match(QRE);if(q){qty=parseFloat(q[1].replace(/,/g,""));unit=q[2];tl.pop()}}
+    /* 先頭行が分類名（稟議決済など）なら分類、その次が対象（店舗名）、残りが名前 */
+    var cat=mdClean(o.cat),target=mdClean(o.target);
+    if(tl.length>=2&&!cat&&(settings.cats.indexOf(tl[0])>=0||/^稟議/.test(tl[0]))){cat=settings.cats.indexOf(tl[0])>=0?tl[0]:"稟議決済";tl.shift()}
+    if(cat&&!target&&tl.length>=2)target=tl.shift();
+    if(tl.length>1)detail=(tl.join("\n")+(detail?"\n"+detail:""));
+    var memo=mdClean(o.memo);if(/税込/.test(memo))p.tax="incl";else if(/税抜|税別/.test(memo))p.tax="excl";
+    var date=o.date?mdDate(o.date):(o.dateH||"");
+    var it={id:uid(),title:tl.join("　")||(o.vendor?mdClean(o.vendor)+"の価格":"（名称なし）"),date:date,time:o.timeH||"",vendor:mdClean(o.vendor),target:target,detail:detail,memo:memo,cat:cat,total:p.total,tax:p.tax,qty:qty,unit:unit,bqty:null,bunit:"台",atts:[]};
+    var key=[it.date,it.time,it.vendor,it.title,it.total].join("|");
+    if(seen[key]){res.dup++;return}seen[key]=1;
+    if(!it.date)res.nodate++;if(it.total==null)res.noprice++;
+    if(settings.units.indexOf(unit)<0&&res.units.indexOf(unit)<0)res.units.push(unit);
+    if(cat&&settings.cats.indexOf(cat)<0&&res.cats.indexOf(cat)<0)res.cats.push(cat);
+    res.items.push(it);
+  });
+  return res;
+}
+function fmtShortFull(ds){if(!ds)return"";var a=ds.split("-");return a[0]+"/"+(+a[1])+"/"+(+a[2])}
+function mdShow(text){var r=parseMd(text);view.dlg=r.items.length||r.dup?{type:"mdprev",r:r}:{type:"msg",text:"読み取れる価格が見つかりませんでした。「日付：」「業者名：」「内容：」「価格：」「備考：」の項目か、同じ名前の見出しを持つ表で書かれているか確認してください。"};render()}
+
+function seed(){items=[]}
+</script>
+<script>
+/* ===== 操作 ===== */
+app.addEventListener("input",function(e){
+  var id=e.target.id;
+  if(id==="q"){view.q=e.target.value;var pos=e.target.selectionStart;render();var q=document.getElementById("q");q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}return}
+  if(id==="i-total"||id==="i-qty"||id==="i-bqty")updateCalc();
+});
+app.addEventListener("change",function(e){
+  var t=e.target,id=t.id;
+  if(id==="i-unit"||id==="i-bunit"){updateCalc();return}
+  if(id==="restore"){
+    var rf=t.files&&t.files[0];if(!rf)return;var fr=new FileReader();
+    fr.onload=function(){try{var o=JSON.parse(fr.result);if(!o||o.app!==APPKEY||!Array.isArray(o.items))throw 0;view.dlg={type:"restore",data:o}}catch(x){view.dlg={type:"msg",text:"このファイルは、このアプリのバックアップではありません。"}}render()};
+    fr.readAsText(rf);return}
+  if(id==="mdfile"){var mf=t.files&&t.files[0];if(!mf)return;var mr=new FileReader();mr.onload=function(){mdShow(String(mr.result))};mr.readAsText(mf);return}
+  if(id==="attfile"){var fl=t.files;if(fl&&fl.length){syncForm();view.note="";addFiles(fl)}return}
+  var fs=t.getAttribute&&t.getAttribute("data-fsel");
+  if(fs){view[fs]=t.value;render();return}
+  var r=t.getAttribute&&t.getAttribute("data-ren");if(!r)return;
+  var pr=r.split(":"),arr=settings[pr[0]],i=+pr[1],old=arr[i],nv=t.value.trim();
+  if(!nv||(arr.indexOf(nv)>=0&&nv!==old)){t.value=old;return}
+  arr[i]=nv;
+  var fld=pr[0]==="cats"?"cat":(pr[0]==="kinds"?"kind":"unit");
+  items.forEach(function(c){if(c[fld]===old)c[fld]=nv;if(fld==="unit"&&c.bunit===old)c.bunit=nv});
+  if(pr[0]==="cats"&&view.catf===old)view.catf=nv;
+  save();render();
+});
+app.addEventListener("click",function(e){
+  var t=e.target;
+  var o=t.closest("[data-open]");if(o&&!view.dlg){view.name="detail";view.id=o.getAttribute("data-open");render();window.scrollTo(0,0);return}
+  var cf=t.closest("[data-catf]");if(cf){view.catf=cf.getAttribute("data-catf");render();return}
+  var bg=t.closest("[data-bg]");if(bg){settings.theme=bg.getAttribute("data-bg");save();render();return}
+  var pm=t.closest("[data-pm]");if(pm){settings.photoMax=+pm.getAttribute("data-pm");save();render();return}
+  var at=t.closest("[data-att]");if(at){var p=at.getAttribute("data-att").split(":"),it=find(p[0]),a=null;(it.atts||[]).forEach(function(x){if(x.id===p[1])a=x});
+    if(a){if(a.type==="pdf")openPdf(a);else{view.dlg={type:"att",a:a};render()}}return}
+  var af=t.closest("[data-attf]");if(af){var a2=view.dlg.f.atts[+af.getAttribute("data-attf")];if(a2.type==="pdf"){openPdf(a2)}else{syncForm();view.dlg={type:"att",a:a2,prev:view.dlg};render()}return}
+  var ra=t.closest("[data-rmatt]");if(ra){syncForm();view.dlg.f.atts.splice(+ra.getAttribute("data-rmatt"),1);render();return}
+  var ad=t.closest("[data-add]");if(ad){var k=ad.getAttribute("data-add"),inp=document.getElementById("add-"+k),v=inp.value.trim();
+    if(!v){inp.focus();return}if(settings[k].indexOf(v)<0)settings[k].push(v);save();render();return}
+  var mv=t.closest("[data-mv]");if(mv){var pr=mv.getAttribute("data-mv").split(":"),arr=settings[pr[0]],i=+pr[1],j=i+(+pr[2]);
+    if(j>=0&&j<arr.length){var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;save();render()}return}
+  var rm=t.closest("[data-rm]");if(rm){view.dlg={type:"rm",ref:rm.getAttribute("data-rm")};render();return}
+  var a=t.closest("[data-act]");if(!a)return;
+  var act=a.getAttribute("data-act");
+  if(act==="dlgclose"){if(t!==a)return;closeDlg();return}
+  if(act==="dlgclose-btn"){closeDlg();return}
+  if(act==="back"){view.name="list";render();return}
+  if(act==="settings"){view.name="settings";render();window.scrollTo(0,0);return}
+  if(act==="clearf"){view.q="";view.catf="all";view.vendorf="";view.targetf="";view.kindf="";render();return}
+  if(act==="new"){view.note="";view.dlg={type:"item",f:blankForm()};render();return}
+  if(act==="edit"){view.note="";view.dlg={type:"item",f:formFrom(find(view.id))};render();return}
+  if(act==="dup"){var f=formFrom(find(view.id));f.id=null;f.date=todayStr();f.atts=[];view.note="";view.dlg={type:"item",f:f};render();return}
+  if(act==="del"){view.dlg={type:"del",id:view.id};render();return}
+  if(act==="delyes"){items=items.filter(function(x){return x.id!==view.dlg.id});view.dlg=null;view.name="list";save();render();return}
+  if(act==="rmyes"){var rp=view.dlg.ref.split(":"),ar=settings[rp[0]],nm=ar[+rp[1]];ar.splice(+rp[1],1);
+    if(rp[0]==="cats"){items.forEach(function(x){if(x.cat===nm)x.cat=""});if(view.catf===nm)view.catf="all"}
+    view.dlg=null;save();render();return}
+  if(act==="itemsave"){saveItem();return}
+  if(act==="xlsxall"){doXlsx(items.slice().sort(function(a,b){return (b.date||"").localeCompare(a.date||"")}),"");return}
+  if(act==="xlsxlist"){doXlsx(filtered(),"_絞り込み");return}
+  if(act==="copylist"){copyText(tsvList(filtered()),"Excel用にコピー",a);return}
+  if(act==="jsoncopy"){copyText(JSON.stringify({app:APPKEY,version:APP_VERSION,saved:nowIso(),items:items,settings:settings}),"バックアップ（JSON）",a);markBackup();return}
+  if(act==="jsonsave"){
+    var okd=download("価格履歴バックアップ_"+stampName()+".json",new Blob([JSON.stringify({app:APPKEY,version:APP_VERSION,saved:nowIso(),items:items,settings:settings})],{type:"application/json"}));
+    if(SAMPLE)view.dlg={type:"msg",text:"プレビュー画面ではファイルの保存ができません。本番版（ホーム画面のアプリ）では、ファイルとして保存されます。ここでは「バックアップをコピー」を使ってください。"};
+    else markBackup();
+    render();return}
+  if(act==="restoreyes"){var d0=view.dlg.data;items=d0.items;if(d0.settings)settings=Object.assign({},DEFAULT_SETTINGS,d0.settings);view.dlg=null;view.catf="all";save();render();return}
+  if(act==="mdopen"){view.dlg={type:"mdin"};render();return}
+  if(act==="mdparse"){var tx=document.getElementById("md-text").value;if(!tx.trim()){document.getElementById("md-text").focus();return}mdShow(tx);return}
+  if(act==="mdyes"){
+    var mc=document.getElementById("m-cat").value,mk=document.getElementById("m-kind").value,tn=nowIso();
+    view.dlg.r.cats.forEach(function(c){if(settings.cats.indexOf(c)<0)settings.cats.push(c)});
+    view.dlg.r.units.forEach(function(u){if(settings.units.indexOf(u)<0)settings.units.push(u)});
+    view.dlg.r.items.forEach(function(it){if(!it.cat)it.cat=mc;it.kind=mk;it.created=tn;it.updated=tn;items.push(it)});
+    var nn=view.dlg.r.items.length;view.dlg={type:"msg",text:nn+"件を取り込みました。一覧で確認してください。"};view.name="list";view.catf="all";save();render();return}
+  if(act==="reseed"){seed();save();render();return}
+  if(act==="wipe"){view.dlg={type:"wipe"};render();return}
+  if(act==="wipeyes"){items=[];view.dlg=null;save();render();return}
+});
+function closeDlg(){
+  if(view.dlg&&view.dlg.type==="att"&&view.dlg.prev){view.dlg=view.dlg.prev;render();return}
+  view.dlg=null;render();
+}
+function saveItem(){
+  syncForm();var f=view.dlg.f;
+  var title=f.title.trim();
+  if(!title){document.getElementById("i-title").focus();return}
+  var total=toNum(f.total);
+  if(total==null){document.getElementById("i-total").focus();return}
+  var qty=toNum(f.qty),bqty=toNum(f.bqty);
+  var rec={title:title,cat:f.cat,kind:f.kind,date:f.date,target:f.target.trim(),vendor:f.vendor.trim(),contact:f.contact.trim(),detail:f.detail.trim(),
+    total:total,tax:f.tax,qty:qty==null?1:qty,unit:f.unit,bqty:f.unit==="式"&&bqty>0?bqty:null,bunit:f.bunit,memo:f.memo.trim(),atts:f.atts.slice()};
+  if(f.id){var it=find(f.id);Object.assign(it,rec,{updated:nowIso()});view.id=it.id}
+  else{var n=Object.assign({id:uid(),created:nowIso(),updated:nowIso()},rec);items.push(n);view.id=n.id;view.name="detail"}
+  view.dlg=null;save();render();window.scrollTo(0,0);
+}
+applyTheme();
+load(function(){applyTheme();render()});
+</script>
+</body>
+</html>
