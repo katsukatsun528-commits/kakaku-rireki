@@ -136,7 +136,7 @@ header.top h1{font-size:18px;margin:0;flex:1;line-height:1.3}
 </style>
 <script>
 /* ===== 版数 ===== */
-var APP_VERSION="v1.2",APP_DATE="2026-12-11",SAMPLE=false;
+var APP_VERSION="v1.3.1",APP_DATE="2026-12-12",SAMPLE=false;
 var APPKEY="kakaku-rireki";
 
 /* ===== 設定 ===== */
@@ -175,6 +175,17 @@ function unitPrice(it){
   if(it.qty>0)return{p:t/it.qty,per:it.unit||"",calc:false};
   return null;
 }
+/* 価格の経過：登録時の単価を起点に、「いつ いくらに変更」を ph（配列）に追記していく。価格は単価（1個・1本・1台あたり）。1式で内訳数量がなければ1式の金額 */
+function phPer(it){return it.unit==="式"?(it.bqty>0?(it.bunit||"単位"):"式"):(it.unit||"")}
+function phSeries(it){
+  var a=[],u=unitPrice(it),bp=u?u.p:effV(it);
+  if(bp!=null)a.push({base:true,date:it.date||"",p:bp,per:u?u.per:phPer(it)});
+  (it.ph||[]).forEach(function(e){a.push({id:e.id,date:e.date,p:e.price,note:e.note||"",per:phPer(it)})});
+  a.sort(function(x,y){var c=(x.date||"").localeCompare(y.date||"");return c||((x.base?0:1)-(y.base?0:1))});
+  for(var i=0;i<a.length;i++){a[i].prev=i?a[i-1].p:null}
+  return a;
+}
+function curUnit(it){if(!it.ph||!it.ph.length)return null;var a=phSeries(it);return a[a.length-1]}
 function taxLabel(it){return it.tax==="incl"?"税込":"税抜"}
 
 /* ===== 保存 ===== */
@@ -240,7 +251,7 @@ function openPdf(a){
 function find(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i];return null}
 function uniq(f){var s={},o=[];items.forEach(function(c){var v=c[f];if(v&&!s[v]){s[v]=1;o.push(v)}});return o.sort()}
 function norm(s){return String(s||"").replace(/[\s　]+/g,"").toLowerCase()}
-function hay(it){return norm([it.title,it.cat,it.kind,it.target,it.vendor,it.contact,it.detail,it.memo,[it.total,it.actual,it.final].filter(function(v){return v!=null}).join(" "),(it.atts||[]).map(function(a){return a.name}).join(" ")].join(" "))}
+function hay(it){return norm([it.title,it.cat,it.kind,it.target,it.vendor,it.contact,it.detail,it.memo,[it.total,it.actual,it.final].filter(function(v){return v!=null}).join(" "),(it.atts||[]).map(function(a){return a.name}).join(" "),(it.ph||[]).map(function(e){return e.note||""}).join(" ")].join(" "))}
 var view={name:"list",id:null,q:"",catf:"all",vendorf:"",targetf:"",kindf:"",sort:"new",dlg:null,note:""};
 function filtered(){
   var words=view.q.trim().split(/[\s　]+/).filter(Boolean).map(norm);
@@ -298,10 +309,10 @@ function renderList(){
 }
 function catBtn(k,label){return '<button data-catf="'+esc(k)+'" aria-pressed="'+(view.catf===k)+'">'+esc(label)+'</button>'}
 function rowHtml(it){
-  var up=unitPrice(it);
+  var up=unitPrice(it),cu=curUnit(it);if(cu)up={p:cu.p,per:cu.per};
   var sub=[it.cat||"未分類",it.vendor,it.target].filter(Boolean).join("・");
   return '<li><button class="row" data-open="'+esc(it.id)+'"><div class="rmain"><span class="rttl">'+esc(it.title)+'</span><span class="rsub">'+esc(sub)+'</span></div>'+
-    '<div class="rprice"><b>'+(eff(it)?yen(eff(it).v):'-')+'</b><span>'+(eff(it)?eff(it).k+' ・ ':'')+(up?yen(up.p)+'/'+esc(up.per)+' ・ ':'')+fmtShort(it.date)+'</span></div></button></li>';
+    '<div class="rprice"><b>'+(eff(it)?yen(eff(it).v):'-')+'</b><span>'+(eff(it)?eff(it).k+' ・ ':'')+(cu?'現在 ':'')+(up?yen(up.p)+'/'+esc(up.per)+' ・ ':'')+fmtShort(it.date)+'</span></div></button></li>';
 }
 
 function renderDetail(){
@@ -312,23 +323,38 @@ function renderDetail(){
     (it.cat?'<span>分類 <b>'+esc(it.cat)+'</b></span>':'<span>分類 <b>未分類</b></span>')+
     (it.date?'<span>日付 <b>'+fmtDate(it.date)+'</b></span>':'')+'</div>'+
     '<div class="facts" style="margin-top:6px">'+(it.vendor?'<span>業者 <b>'+esc(it.vendor)+'</b></span>':'')+(it.contact?'<span>担当 <b>'+esc(it.contact)+'</b></span>':'')+(it.target?'<span>対象 <b>'+esc(it.target)+'</b></span>':'')+'</div></div>';
-  var ef=eff(it);
+  var ef=eff(it),cu=curUnit(it);
   function diffTxt(v){if(it.total==null||v==null||v===it.total)return"";var d=v-it.total,pc=it.total?Math.round(d/it.total*100):0;return ' <span class="diff '+(d>0?'up':'down')+'">見積より '+(d>0?'+':'−')+yen(Math.abs(d))+'（'+(pc>0?'+':'')+pc+'%）</span>'}
   var lines="";
   [["見積金額",it.total],["実施価格",it.actual],["最終価格",it.final]].forEach(function(r){if(r[1]!=null)lines+='<div class="line">'+r[0]+' <b>'+yen(r[1])+'</b>'+(r[0]!=="見積金額"?diffTxt(r[1]):'')+'</div>'});
   h+='<div class="pricebox"><div class="big">'+(ef?yen(ef.v):'-')+'<small>'+(ef?ef.name+'・':'')+taxLabel(it)+'</small></div>'+lines+
     '<div class="line">数量 <b>'+qtyStr(it.qty)+' '+esc(it.unit||"")+'</b>'+(it.unit==="式"&&it.bqty>0?'　内訳 <b>'+qtyStr(it.bqty)+' '+esc(it.bunit||"")+'</b>':'')+'</div>'+
-    (up?'<div class="line">単価 <b>'+yen(up.p)+' /'+esc(up.per)+'</b>（'+ef.name+(up.calc?'を内訳数量で割った額':'から算出')+'）</div>':'')+'</div>';
+    (up?'<div class="line">単価 <b>'+yen(up.p)+' /'+esc(up.per)+'</b>（'+ef.name+(up.calc?'を内訳数量で割った額':'から算出')+'）</div>':'')+
+    (cu?'<div class="line">現在の単価 <b>'+yen(cu.p)+' /'+esc(cu.per)+'</b>（'+fmtDate(cu.date)+'〜）</div>':'')+'</div>';
   if(it.detail)h+='<div class="sec"><h3>詳細</h3><p>'+esc(it.detail)+'</p></div>';
   if(it.memo)h+='<div class="sec"><h3>メモ</h3><p>'+esc(it.memo)+'</p></div>';
+  h+=phHtml(it);
   if(it.atts&&it.atts.length)h+='<div class="sec"><h3>添付（見積書など）</h3><div class="thumbs">'+it.atts.map(function(a){return attThumb(a,'data-att="'+esc(it.id)+':'+esc(a.id)+'"')}).join("")+'</div></div>';
   h+=histHtml(it);
-  h+='<div class="actions"><button class="btn primary" data-act="edit">編集</button><button class="btn" data-act="dup">コピーして新しい価格を登録</button><button class="btn danger" data-act="del">削除</button></div>';
+  h+='<div class="actions"><button class="btn primary" data-act="edit">編集</button><button class="btn" data-act="phadd">価格変更を追記</button><button class="btn" data-act="dup">コピーして新しい価格を登録</button><button class="btn danger" data-act="del">削除</button></div>';
   h+='<div class="foot">登録 '+fmtStamp(it.created)+(it.updated&&it.updated!==it.created?' ／ 更新 '+fmtStamp(it.updated):'')+'</div>';
   return h;
 }
 function attThumb(a,attr,x){
   return '<div style="position:relative"><button class="th" '+attr+' type="button" aria-label="'+esc(a.name)+'">'+(a.type==="image"?'<img src="'+a.src+'" alt="">':'<span class="pdf">PDF</span>')+'<span class="nm">'+esc(a.name)+'</span></button>'+(x||"")+'</div>';
+}
+/* 価格の経過（いつ いくらに変更） */
+function pctTxt(p,prev){if(prev==null||!prev||p===prev)return"";var d=p-prev,pc=Math.round(d/prev*1000)/10;return '<span class="diff '+(d>0?'up':'down')+'">'+(d>0?'▲ +':'▼ −')+yen(Math.abs(d))+'（'+(d>0?'+':'−')+Math.abs(pc)+'%）</span>'}
+function phHtml(it){
+  if(!it.ph||!it.ph.length)return"";
+  var a=phSeries(it),first=a[0],last=a[a.length-1];
+  var sum='<p class="histsum">'+(a.length>1?'最初 <b>'+yen(first.p)+'</b> → 現在 <b>'+yen(last.p)+'</b> /'+esc(last.per)+'　'+pctTxt(last.p,first.p)+'　（改定 '+it.ph.length+'回・'+taxLabel(it)+'）':'')+'</p>';
+  var h='<div class="sec"><h3>価格の経過（いつ いくらに変更）</h3>'+sum+'<ul class="hist">';
+  a.slice().reverse().forEach(function(e){
+    var inner='<div class="hm"><div>'+(e.date?fmtDate(e.date):'日付なし')+(e.base?'　登録時':'')+'</div><div>'+(e.note?esc(e.note):(e.base?'この登録の単価':''))+'</div></div><div class="hp"><b>'+yen(e.p)+'</b> /'+esc(e.per)+'<div style="font-size:12px">'+pctTxt(e.p,e.prev)+'</div></div>';
+    h+=e.base?'<li>'+inner+'</li>':'<li><button data-phedit="'+esc(e.id)+'">'+inner+'</button></li>';
+  });
+  return h+'</ul></div>';
 }
 /* 同じ名前の過去・他店の価格 */
 function histHtml(it){
@@ -367,6 +393,8 @@ function renderSettings(){
   h+='<section class="sset"><h2>Markdownから読み込む</h2><p class="note">Obsidianの価格メモ（日付・業者名・内容・価格・備考）を読み込みます。「業者名::竹屋」の書き方、「日付：」の項目書き、表形式に対応します。取り込む前に内容を確認できます。</p><div class="actions" style="margin:0"><button class="btn primary" data-act="mdopen">Markdownを読み込む</button></div></section>';
   var nEx=items.filter(function(x){return x.tax!=="incl"}).length;
   h+='<section class="sset"><h2>税の区分をまとめて変更</h2><p class="note">いま「税抜」で登録されているものは'+nEx+'件です。金額はそのままで、区分だけを「税込」に直します（入力のときの初期値が税抜だった記録を直す用）。</p><div class="actions" style="margin:0"><button class="btn"'+(nEx?'':' disabled')+' data-act="taxall">税抜の'+nEx+'件を税込にする</button></div></section>';
+  var nRg=ringiList().length;
+  h+='<section class="sset"><h2>稟議決済の金額を最終価格にする</h2><p class="note">稟議決済の金額は、決裁した金額です。分類が「稟議」で始まり、見積金額だけが入っている記録は'+nRg+'件です。その金額を「最終価格」に移します（見積金額は空になります。数字は変わりません）。今後のMarkdown読み込みは、自動で最終価格に入ります。</p><div class="actions" style="margin:0"><button class="btn"'+(nRg?'':' disabled')+' data-act="ringi">稟議決済の'+nRg+'件を最終価格にする</button></div></section>';
   h+='<section class="sset"><h2>Excelで書き出す</h2><p class="note">全件のシートと、分類ごとのシートを作ります。金額・数量・単価は数値で入るので、Excelで集計できます。バックアップ（復元用）とは別のものです。添付は枚数だけが入ります。</p><div class="actions" style="margin:0"><button class="btn primary" data-act="xlsxall">Excelで書き出す（全件）</button></div></section>';
   h+='<section class="sset"><h2>バックアップ</h2><p class="note">'+(settings.lastBackup?'最後のバックアップ：'+fmtStamp(settings.lastBackup)+'。':'まだバックアップしていません。')+
     'JSONは添付も含めて全データを保存します。保存先は、iPhoneの「ファイル」でiCloud Driveを選べます。</p><div class="actions" style="margin:0">'+
@@ -433,6 +461,15 @@ function renderDlg(){
     h+='<ul class="hist">'+r.items.slice(0,6).map(function(it){return '<li><div class="hm" style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>'+esc(it.title)+'</b></div><div style="font-size:12px;color:var(--mute)">'+esc(fmtShortFull(it.date)||"日付なし")+'　'+esc(it.vendor||"業者なし")+(it.cat?'　'+esc(it.cat):'')+(it.target?'　['+esc(it.target)+']':'')+'　'+qtyStr(it.qty)+esc(it.unit)+(it.memo?'　備考あり':'')+'</div></div><div class="hp"><b>'+(eff(it)?yen(eff(it).v):'価格なし')+'</b></div></li>'}).join("")+'</ul>'+(r.items.length>6?'<p style="font-size:12px;color:var(--mute)">ほか '+(r.items.length-6)+'件</p>':'');
     h+='<div class="two"><label>分類（まとめて設定）<select id="m-cat">'+opt(settings.cats,"","未分類")+'</select></label><label>種別（まとめて設定）<select id="m-kind">'+opt(settings.kinds,settings.kinds[settings.kinds.length-1]||"","指定なし")+'</select></label></div>';
     h+='<div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn primary" data-act="mdyes"'+(r.items.length?'':' disabled')+'>'+r.items.length+'件を取り込む</button></div>';
+  }else if(d.type==="ph"){
+    var pit=find(view.id),pf=d.f;
+    h+='<h3>'+(d.eid?'価格の経過を編集':'価格変更を追記')+'</h3><p style="font-size:13px;color:var(--mute)">「'+esc(pit?pit.title:"")+'」の価格を、いつ いくらに変更したかを残します。価格は1'+esc(pit?phPer(pit):"")+'あたり（'+(pit?taxLabel(pit):"")+'）です。</p>'+
+      '<label>変更した日<input type="date" id="p-date" value="'+esc(pf.date)+'"></label>'+
+      '<label>変更後の価格（円 /1'+esc(pit?phPer(pit):"")+'）<input id="p-price" inputmode="numeric" value="'+esc(pf.price)+'" placeholder="例：700"></label>'+
+      '<label>メモ（理由など）<input id="p-note" value="'+esc(pf.note)+'" placeholder="例：メーカー値上げ"></label>'+
+      '<div class="bar'+(d.eid?' split':'')+'">'+(d.eid?'<button class="btn danger" data-act="phdelask">削除</button>':'')+'<span style="display:flex;gap:8px"><button class="btn" data-act="dlgclose-btn">キャンセル</button><button class="btn primary" data-act="phsave">保存する</button></span></div>';
+  }else if(d.type==="phdel"){
+    h+='<h3>この価格の経過を削除しますか？</h3><p>この1件の記録だけを削除します。元に戻せません。</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn danger" data-act="phdelyes">削除する</button></div>';
   }else if(d.type==="del"){
     var di=find(d.id);h+='<h3>この価格を削除しますか？</h3><p>「'+esc(di?di.title:"")+'」を削除します。元に戻せません。</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn danger" data-act="delyes">削除する</button></div>';
   }else if(d.type==="rm"){
@@ -442,6 +479,8 @@ function renderDlg(){
     h+='<h3>'+esc(d.a.name)+'</h3><img class="bigimg" src="'+d.a.src+'" alt="'+esc(d.a.name)+'"><div class="bar"><button class="btn primary" data-act="dlgclose-btn">閉じる</button></div>';
   }else if(d.type==="restore"){
     h+='<h3>バックアップから復元しますか？</h3><p>価格 '+d.data.items.length+'件を読み込みます。今のデータ（'+items.length+'件）は置き換わります。</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn primary" data-act="restoreyes">復元する</button></div>';
+  }else if(d.type==="ringi"){
+    h+='<h3>最終価格に移しますか？</h3><p>稟議決済の'+ringiList().length+'件の見積金額を、最終価格に移します。金額の数字は変わりません。</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn primary" data-act="ringiyes">移す</button></div>';
   }else if(d.type==="taxall"){
     h+='<h3>税の区分を変更しますか？</h3><p>「税抜」の'+items.filter(function(x){return x.tax!=="incl"}).length+'件を「税込」に変えます。金額の数字は変わりません。</p><div class="bar"><button class="btn" data-act="dlgclose-btn">やめる</button><button class="btn primary" data-act="taxallyes">税込にする</button></div>';
   }else if(d.type==="wipe"){
@@ -525,6 +564,11 @@ function buildXlsx(list){
   function sty(r,ci){return r===0?1:(ci===7||ci===16?3:(ci===8||(ci>=10&&ci<=12)||ci===14?4:0))}
   function add(name,arr){sheets.push({name:sheetNameX(name,used),xml:sheetXml(itemRowsX(arr),W,sty)})}
   add("全件",list);
+  var pr=[["名前","対象","業者名","日付","区分","単価","単価の単位","前回からの増減（円）","増減率（%）","メモ"]];
+  list.filter(function(it){return it.ph&&it.ph.length}).sort(function(a,b){return String(a.title).localeCompare(String(b.title),"ja")}).forEach(function(it){
+    phSeries(it).forEach(function(e){pr.push([it.title,it.target||"",it.vendor||"",e.date?fmtDate(e.date):"",e.base?"登録時":"改定",Math.round(e.p),e.per,e.prev==null?"":Math.round(e.p-e.prev),e.prev?Math.round((e.p-e.prev)/e.prev*1000)/10:"",e.note||(e.base?"":"")])});
+  });
+  if(pr.length>1){sheets.push({name:sheetNameX("価格の経過",used),xml:sheetXml(pr,[26,10,14,16,8,10,8,14,10,30],function(r,ci){return r===0?1:(ci===5||ci===7?4:0)})})}
   settings.cats.concat([""]).forEach(function(c){var arr=list.filter(function(it){return (it.cat||"")===c});if(arr.length)add(c||"未分類",arr)});
   var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
     sheets.map(function(x,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join("")+'</Types>';
@@ -561,6 +605,9 @@ function mdPrice(s){
   return {total:n,tax:tax};
 }
 function mdClean(s){return String(s||"").replace(/<br\s*\/?>/gi,"\n").replace(/\*\*|__/g,"").replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g,"$2").trim()}
+/* 稟議決済の価格は、決裁した金額なので「最終価格」に入れる */
+function isRingi(it){return /^稟議/.test(it.cat||"")}
+function ringiList(){return items.filter(function(x){return isRingi(x)&&x.final==null&&x.actual==null&&x.total!=null})}
 function parseMd(text){
   var lines=text.replace(/\r/g,"").split("\n"),raw=[],cur=null,last=null,pend=null,i;
   function push(){if(cur&&Object.keys(cur).some(function(k){return k!=="dateH"&&k!=="timeH"}))raw.push(cur);cur=null;last=null}
@@ -593,7 +640,7 @@ function parseMd(text){
   }
   push();
   var res={items:[],dup:0,nodate:0,noprice:0,units:[],cats:[]},seen={};
-  items.forEach(function(x){seen[[x.date,x.time||"",x.vendor,x.title,x.total].join("|")]=1});
+  items.forEach(function(x){seen[[x.date,x.time||"",x.vendor,x.title,effV(x)].join("|")]=1});
   var QRE=/^([0-9][0-9,.]*)\s*(本|個|台|枚|キロ|kg|g|箱|袋|式|m|㎡|箇所|セット|缶|人|日|月|年|ケース|パック|L|リットル|巻|組|着|足)$/i;
   raw.forEach(function(o){
     if(!o.title&&!o.total&&!o.actual&&!o.final&&!o.vendor)return;
@@ -608,7 +655,8 @@ function parseMd(text){
     var memo=mdClean(o.memo);if(/税抜|税別/.test(memo))p.tax="excl";else if(/税込/.test(memo))p.tax="incl";
     var date=o.date?mdDate(o.date):(o.dateH||"");
     var it={id:uid(),title:tl.join("　")||(o.vendor?mdClean(o.vendor)+"の価格":"（名称なし）"),date:date,time:o.timeH||"",vendor:mdClean(o.vendor),target:target,detail:detail,memo:memo,cat:cat,total:p.total,actual:o.actual!=null?mdPrice(o.actual).total:null,final:o.final!=null?mdPrice(o.final).total:null,tax:p.tax,qty:qty,unit:unit,bqty:null,bunit:"台",atts:[]};
-    var key=[it.date,it.time,it.vendor,it.title,it.total].join("|");
+    if(isRingi(it)&&it.final==null&&it.actual==null&&it.total!=null){it.final=it.total;it.total=null}
+    var key=[it.date,it.time,it.vendor,it.title,effV(it)].join("|");
     if(seen[key]){res.dup++;return}seen[key]=1;
     if(!it.date)res.nodate++;if(effV(it)==null)res.noprice++;
     if(settings.units.indexOf(unit)<0&&res.units.indexOf(unit)<0)res.units.push(unit);
@@ -651,6 +699,8 @@ app.addEventListener("change",function(e){
 });
 app.addEventListener("click",function(e){
   var t=e.target;
+  var pe=t.closest("[data-phedit]");if(pe&&!view.dlg){var pit=find(view.id),ent=null;(pit.ph||[]).forEach(function(x){if(x.id===pe.getAttribute("data-phedit"))ent=x});
+    if(ent){view.dlg={type:"ph",eid:ent.id,f:{date:ent.date||"",price:String(ent.price),note:ent.note||""}};render()}return}
   var o=t.closest("[data-open]");if(o&&!view.dlg){view.name="detail";view.id=o.getAttribute("data-open");render();window.scrollTo(0,0);return}
   var cf=t.closest("[data-catf]");if(cf){view.catf=cf.getAttribute("data-catf");render();return}
   var bg=t.closest("[data-bg]");if(bg){settings.theme=bg.getAttribute("data-bg");save();render();return}
@@ -672,6 +722,17 @@ app.addEventListener("click",function(e){
   if(act==="settings"){view.name="settings";render();window.scrollTo(0,0);return}
   if(act==="clearf"){view.q="";view.catf="all";view.vendorf="";view.targetf="";view.kindf="";render();return}
   if(act==="new"){view.note="";view.dlg={type:"item",f:blankForm()};render();return}
+  if(act==="phadd"){view.dlg={type:"ph",eid:null,f:{date:todayStr(),price:"",note:""}};render();return}
+  if(act==="phsave"){
+    var pd=document.getElementById("p-date").value,pp=toNum(document.getElementById("p-price").value),pn=document.getElementById("p-note").value.trim();
+    if(!pd){document.getElementById("p-date").focus();return}
+    if(pp==null||pp<0){document.getElementById("p-price").focus();return}
+    var pt=find(view.id);pt.ph=pt.ph||[];
+    if(view.dlg.eid){pt.ph.forEach(function(x){if(x.id===view.dlg.eid){x.date=pd;x.price=pp;x.note=pn}})}
+    else pt.ph.push({id:uid(),date:pd,price:pp,note:pn});
+    pt.updated=nowIso();view.dlg=null;save();render();return}
+  if(act==="phdelask"){view.dlg={type:"phdel",eid:view.dlg.eid};render();return}
+  if(act==="phdelyes"){var pt2=find(view.id),eid=view.dlg.eid;pt2.ph=(pt2.ph||[]).filter(function(x){return x.id!==eid});if(!pt2.ph.length)delete pt2.ph;pt2.updated=nowIso();view.dlg=null;save();render();return}
   if(act==="edit"){view.note="";view.dlg={type:"item",f:formFrom(find(view.id))};render();return}
   if(act==="dup"){var f=formFrom(find(view.id));f.id=null;f.date=todayStr();f.atts=[];view.note="";view.dlg={type:"item",f:f};render();return}
   if(act==="del"){view.dlg={type:"del",id:view.id};render();return}
@@ -698,6 +759,8 @@ app.addEventListener("click",function(e){
     view.dlg.r.units.forEach(function(u){if(settings.units.indexOf(u)<0)settings.units.push(u)});
     view.dlg.r.items.forEach(function(it){if(!it.cat)it.cat=mc;it.kind=mk;it.created=tn;it.updated=tn;items.push(it)});
     var nn=view.dlg.r.items.length;view.dlg={type:"msg",text:nn+"件を取り込みました。一覧で確認してください。"};view.name="list";view.catf="all";save();render();return}
+  if(act==="ringi"){view.dlg={type:"ringi"};render();return}
+  if(act==="ringiyes"){ringiList().forEach(function(x){x.final=x.total;x.total=null;x.updated=nowIso()});view.dlg=null;save();render();return}
   if(act==="taxall"){view.dlg={type:"taxall"};render();return}
   if(act==="taxallyes"){items.forEach(function(x){if(x.tax!=="incl")x.tax="incl"});view.dlg=null;save();render();return}
   if(act==="reseed"){seed();save();render();return}
