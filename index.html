@@ -124,6 +124,9 @@ header.top h1{font-size:18px;margin:0;flex:1;line-height:1.3}
 .sheet label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px;min-width:0}
 .sheet input,.sheet select,.sheet textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);min-width:0}
 .sheet textarea{min-height:84px;resize:vertical}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px}
+.tchip{font-size:14px;padding:6px 12px;min-height:34px;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink)}
+.tchip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sheet .bar{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap}
 .sheet .bar.split{justify-content:space-between}
@@ -136,7 +139,7 @@ header.top h1{font-size:18px;margin:0;flex:1;line-height:1.3}
 </style>
 <script>
 /* ===== 版数 ===== */
-var APP_VERSION="v1.3.1",APP_DATE="2026-12-12",SAMPLE=false;
+var APP_VERSION="v1.4",APP_DATE="2026-12-12",SAMPLE=false;
 var APPKEY="kakaku-rireki";
 
 /* ===== 設定 ===== */
@@ -249,6 +252,14 @@ function openPdf(a){
 
 /* ===== 検索・集計 ===== */
 function find(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i];return null}
+/* 店舗名・現場名：一度入力したものを、次からタップで選べる（多く使ったものが先） */
+function tchipsHtml(cur){
+  var cnt={},o=[];items.forEach(function(c){if(c.target)cnt[c.target]=(cnt[c.target]||0)+1});
+  for(var k in cnt)o.push(k);
+  o.sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b,"ja")});
+  if(!o.length)return '<p class="note" style="margin:2px 0 0">一度入力すると、次からここに候補が出ます。</p>';
+  return '<div class="tchips" aria-label="入力済みの店舗名・現場名">'+o.slice(0,12).map(function(v){return '<button type="button" class="tchip'+(v===cur?' on':'')+'" data-tchip="'+esc(v)+'">'+esc(v)+'</button>'}).join("")+'</div>';
+}
 function uniq(f){var s={},o=[];items.forEach(function(c){var v=c[f];if(v&&!s[v]){s[v]=1;o.push(v)}});return o.sort()}
 function norm(s){return String(s||"").replace(/[\s　]+/g,"").toLowerCase()}
 function hay(it){return norm([it.title,it.cat,it.kind,it.target,it.vendor,it.contact,it.detail,it.memo,[it.total,it.actual,it.final].filter(function(v){return v!=null}).join(" "),(it.atts||[]).map(function(a){return a.name}).join(" "),(it.ph||[]).map(function(e){return e.note||""}).join(" ")].join(" "))}
@@ -295,7 +306,7 @@ function renderList(){
   h+='<div class="tools"><input type="search" id="q" placeholder="名前・業者・対象・詳細・品番などで検索" value="'+esc(view.q)+'" aria-label="検索">';
   h+='<div class="cats">'+catBtn("all","すべて")+settings.cats.map(function(c){return catBtn(c,c)}).join("")+catBtn("__none","未分類")+'</div>';
   h+='<div class="filters"><select data-fsel="vendorf" aria-label="業者名で絞り込み">'+opt(uniq("vendor"),view.vendorf,"業者：すべて")+'</select>'+
-    '<select data-fsel="targetf" aria-label="対象で絞り込み">'+opt(uniq("target"),view.targetf,"対象：すべて")+'</select>'+
+    '<select data-fsel="targetf" aria-label="対象で絞り込み">'+opt(uniq("target"),view.targetf,"店舗・現場：すべて")+'</select>'+
     '<select data-fsel="kindf" aria-label="種別で絞り込み">'+opt(settings.kinds,view.kindf,"種別：すべて")+'</select>'+
     '<select data-fsel="sort" aria-label="並び順">'+[["new","日付が新しい順"],["hi","金額が高い順"],["lo","金額が安い順"],["name","名前順"]].map(function(o){return '<option value="'+o[0]+'"'+(view.sort===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join("")+'</select></div></div>';
   var active=view.q||view.catf!=="all"||view.vendorf||view.targetf||view.kindf;
@@ -440,7 +451,7 @@ function renderDlg(){
     h+='<h3>'+(f.id?'価格を編集':'価格を登録')+'</h3>';
     h+='<label>名前（価格名・工事名・商品名）<input id="i-title" value="'+esc(f.title)+'" placeholder="例：パッケージエアコン入替工事"></label>';
     h+='<div class="two"><label>分類<select id="i-cat">'+opt(settings.cats,f.cat,"未分類")+'</select></label><label>種別<select id="i-kind">'+opt(settings.kinds,f.kind,"指定なし")+'</select></label></div>';
-    h+='<div class="two"><label>日付（見積日など）<input type="date" id="i-date" value="'+esc(f.date)+'"></label><label>対象（店舗名など）<input id="i-target" list="dl-target" value="'+esc(f.target)+'"></label></div>';
+    h+='<label>店舗名・現場名（対象）<input id="i-target" list="dl-target" value="'+esc(f.target)+'" placeholder="例：パーラーゴリラ ／ 本部 ／ ○○新築現場" autocomplete="off"></label>'+tchipsHtml(f.target)+'<label>日付（見積日など）<input type="date" id="i-date" value="'+esc(f.date)+'"></label>';
     h+='<div class="two"><label>業者名<input id="i-vendor" list="dl-vendor" value="'+esc(f.vendor)+'"></label><label>担当者<input id="i-contact" list="dl-contact" value="'+esc(f.contact)+'"></label></div>';
     h+='<label>詳細（工事内容・台数・規格・品番など）<textarea id="i-detail">'+esc(f.detail)+'</textarea></label>';
     h+='<div class="grp"><b>金額・数量</b><div class="two"><label>見積金額（基本見積・円）<input id="i-total" inputmode="numeric" value="'+esc(f.total)+'" placeholder="例：1850000"></label><label>税（3つの金額に共通）<select id="i-tax"><option value="excl"'+(f.tax!=="incl"?' selected':'')+'>税抜</option><option value="incl"'+(f.tax==="incl"?' selected':'')+'>税込</option></select></label></div>'+
@@ -699,6 +710,7 @@ app.addEventListener("change",function(e){
 });
 app.addEventListener("click",function(e){
   var t=e.target;
+  var tc=t.closest("[data-tchip]");if(tc){var ti=document.getElementById("i-target");if(ti){ti.value=tc.getAttribute("data-tchip");Array.prototype.forEach.call(document.querySelectorAll(".tchip"),function(b){b.classList.toggle("on",b===tc)})}return}
   var pe=t.closest("[data-phedit]");if(pe&&!view.dlg){var pit=find(view.id),ent=null;(pit.ph||[]).forEach(function(x){if(x.id===pe.getAttribute("data-phedit"))ent=x});
     if(ent){view.dlg={type:"ph",eid:ent.id,f:{date:ent.date||"",price:String(ent.price),note:ent.note||""}};render()}return}
   var o=t.closest("[data-open]");if(o&&!view.dlg){view.name="detail";view.id=o.getAttribute("data-open");render();window.scrollTo(0,0);return}
