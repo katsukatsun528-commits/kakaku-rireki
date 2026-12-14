@@ -139,14 +139,14 @@ header.top h1{font-size:18px;margin:0;flex:1;line-height:1.3}
 </style>
 <script>
 /* ===== 版数 ===== */
-var APP_VERSION="v1.4",APP_DATE="2026-12-12",SAMPLE=false;
+var APP_VERSION="v1.5",APP_DATE="2026-12-14",SAMPLE=false;
 var APPKEY="kakaku-rireki";
 
 /* ===== 設定 ===== */
 var DEFAULT_SETTINGS={theme:"white",photoMax:800,
   cats:["工事費","保守費","修繕費","商品・機器","作業費","稟議決済"],
   kinds:["見積","発注・契約","実績（支払済）"],
-  units:["式","台","個","本","箇所","m","㎡","枚","人工","日","月","年"],lastBackup:null};
+  units:["式","台","個","本","箇所","m","㎡","枚","人工","日","月","年","袋","箱","ケース","キロ","kg","g","L"],unitsV:2,lastBackup:null};
 var settings=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 var items=[];
 
@@ -178,6 +178,11 @@ function unitPrice(it){
   if(it.qty>0)return{p:t/it.qty,per:it.unit||"",calc:false};
   return null;
 }
+/* 内容量（v1.5）：式以外は「1{単位}あたりの内容量」（例：1袋＝10キロ）。入っていると、2段目の単価（1キロあたり）を計算する */
+function hasContent(it){return it.unit!=="式"&&it.bqty>0&&!!it.bunit}
+function subOf(it,topP){return hasContent(it)&&topP!=null?{p:topP/it.bqty,per:it.bunit}:null}
+function subPrice(it){var u=unitPrice(it);return u&&hasContent(it)?subOf(it,u.p):null}
+function cmpUnit(it){return subPrice(it)||unitPrice(it)}
 /* 価格の経過：登録時の単価を起点に、「いつ いくらに変更」を ph（配列）に追記していく。価格は単価（1個・1本・1台あたり）。1式で内訳数量がなければ1式の金額 */
 function phPer(it){return it.unit==="式"?(it.bqty>0?(it.bunit||"単位"):"式"):(it.unit||"")}
 function phSeries(it){
@@ -205,7 +210,9 @@ function idbOpen(){
 }
 function idbGet(){return idbOpen().then(function(db){return new Promise(function(res,rej){var q=db.transaction("kv").objectStore("kv").get("state");q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
 function idbPut(v){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,"state");t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)}})})}
-function applyState(o){items=o.items||[];if(o.settings)settings=Object.assign({},DEFAULT_SETTINGS,o.settings)}
+/* v1.5：袋・箱・キロなどの単位を、一度だけ設定に足す（すでに使っている単位は消さない） */
+function fixUnits(){if(settings.unitsV>=2)return;var add=["袋","箱","ケース","キロ","kg","g","L"];settings.units=(settings.units||[]).slice();add.forEach(function(u){if(settings.units.indexOf(u)<0)settings.units.push(u)});settings.unitsV=2}
+function applyState(o){items=o.items||[];if(o.settings)settings=Object.assign({},DEFAULT_SETTINGS,o.settings);if(o.settings&&!o.settings.unitsV)settings.unitsV=0;fixUnits()}
 function load(cb){
   idbGet().then(function(o){if(o)applyState(o);else seed();cb()},function(){
     var got=false;try{var r=localStorage.getItem(LSK);if(r){applyState(JSON.parse(r));got=true}}catch(e){}
@@ -257,7 +264,7 @@ function tchipsHtml(cur){
   var cnt={},o=[];items.forEach(function(c){if(c.target)cnt[c.target]=(cnt[c.target]||0)+1});
   for(var k in cnt)o.push(k);
   o.sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b,"ja")});
-  if(!o.length)return '<p class="note" style="margin:2px 0 0">一度入力すると、次からここに候補が出ます。</p>';
+  if(!o.length)return '<p style="margin:-2px 0 4px;font-size:13px;color:var(--mute)">一度入力すると、次からここに候補が出ます。</p>';
   return '<div class="tchips" aria-label="入力済みの店舗名・現場名">'+o.slice(0,12).map(function(v){return '<button type="button" class="tchip'+(v===cur?' on':'')+'" data-tchip="'+esc(v)+'">'+esc(v)+'</button>'}).join("")+'</div>';
 }
 function uniq(f){var s={},o=[];items.forEach(function(c){var v=c[f];if(v&&!s[v]){s[v]=1;o.push(v)}});return o.sort()}
@@ -320,10 +327,10 @@ function renderList(){
 }
 function catBtn(k,label){return '<button data-catf="'+esc(k)+'" aria-pressed="'+(view.catf===k)+'">'+esc(label)+'</button>'}
 function rowHtml(it){
-  var up=unitPrice(it),cu=curUnit(it);if(cu)up={p:cu.p,per:cu.per};
+  var up=unitPrice(it),cu=curUnit(it);if(cu)up={p:cu.p,per:cu.per};var rs=up?subOf(it,up.p):null;
   var sub=[it.cat||"未分類",it.vendor,it.target].filter(Boolean).join("・");
   return '<li><button class="row" data-open="'+esc(it.id)+'"><div class="rmain"><span class="rttl">'+esc(it.title)+'</span><span class="rsub">'+esc(sub)+'</span></div>'+
-    '<div class="rprice"><b>'+(eff(it)?yen(eff(it).v):'-')+'</b><span>'+(eff(it)?eff(it).k+' ・ ':'')+(cu?'現在 ':'')+(up?yen(up.p)+'/'+esc(up.per)+' ・ ':'')+fmtShort(it.date)+'</span></div></button></li>';
+    '<div class="rprice"><b>'+(eff(it)?yen(eff(it).v):'-')+'</b><span>'+(eff(it)?eff(it).k+' ・ ':'')+(cu?'現在 ':'')+(up?yen(up.p)+'/'+esc(up.per)+' ・ ':'')+fmtShort(it.date)+'</span>'+(rs?'<span>'+yen(rs.p)+'/'+esc(rs.per)+'</span>':'')+'</div></button></li>';
 }
 
 function renderDetail(){
@@ -340,8 +347,10 @@ function renderDetail(){
   [["見積金額",it.total],["実施価格",it.actual],["最終価格",it.final]].forEach(function(r){if(r[1]!=null)lines+='<div class="line">'+r[0]+' <b>'+yen(r[1])+'</b>'+(r[0]!=="見積金額"?diffTxt(r[1]):'')+'</div>'});
   h+='<div class="pricebox"><div class="big">'+(ef?yen(ef.v):'-')+'<small>'+(ef?ef.name+'・':'')+taxLabel(it)+'</small></div>'+lines+
     '<div class="line">数量 <b>'+qtyStr(it.qty)+' '+esc(it.unit||"")+'</b>'+(it.unit==="式"&&it.bqty>0?'　内訳 <b>'+qtyStr(it.bqty)+' '+esc(it.bunit||"")+'</b>':'')+'</div>'+
-    (up?'<div class="line">単価 <b>'+yen(up.p)+' /'+esc(up.per)+'</b>（'+ef.name+(up.calc?'を内訳数量で割った額':'から算出')+'）</div>':'')+
-    (cu?'<div class="line">現在の単価 <b>'+yen(cu.p)+' /'+esc(cu.per)+'</b>（'+fmtDate(cu.date)+'〜）</div>':'')+'</div>';
+    (hasContent(it)?'<div class="line">内容量 <b>1'+esc(it.unit)+'＝'+qtyStr(it.bqty)+' '+esc(it.bunit)+'</b>'+(it.qty>0&&it.qty!==1?'（合計 '+qtyStr(it.qty*it.bqty)+' '+esc(it.bunit)+'）':'')+'</div>':'')+
+    (up?'<div class="line">'+(hasContent(it)?'1'+esc(up.per)+'の値段':'単価')+' <b>'+yen(up.p)+' /'+esc(up.per)+'</b>（'+ef.name+(up.calc?'を内訳数量で割った額':'から算出')+'）</div>':'')+
+    (subPrice(it)?'<div class="line">1'+esc(subPrice(it).per)+'あたりの単価 <b>'+yen(subPrice(it).p)+' /'+esc(subPrice(it).per)+'</b></div>':'')+
+    (cu?'<div class="line">現在の単価 <b>'+yen(cu.p)+' /'+esc(cu.per)+'</b>'+(hasContent(it)?'（'+yen(cu.p/it.bqty)+' /'+esc(it.bunit)+'）':'')+'（'+fmtDate(cu.date)+'〜）</div>':'')+'</div>';
   if(it.detail)h+='<div class="sec"><h3>詳細</h3><p>'+esc(it.detail)+'</p></div>';
   if(it.memo)h+='<div class="sec"><h3>メモ</h3><p>'+esc(it.memo)+'</p></div>';
   h+=phHtml(it);
@@ -362,7 +371,7 @@ function phHtml(it){
   var sum='<p class="histsum">'+(a.length>1?'最初 <b>'+yen(first.p)+'</b> → 現在 <b>'+yen(last.p)+'</b> /'+esc(last.per)+'　'+pctTxt(last.p,first.p)+'　（改定 '+it.ph.length+'回・'+taxLabel(it)+'）':'')+'</p>';
   var h='<div class="sec"><h3>価格の経過（いつ いくらに変更）</h3>'+sum+'<ul class="hist">';
   a.slice().reverse().forEach(function(e){
-    var inner='<div class="hm"><div>'+(e.date?fmtDate(e.date):'日付なし')+(e.base?'　登録時':'')+'</div><div>'+(e.note?esc(e.note):(e.base?'この登録の単価':''))+'</div></div><div class="hp"><b>'+yen(e.p)+'</b> /'+esc(e.per)+'<div style="font-size:12px">'+pctTxt(e.p,e.prev)+'</div></div>';
+    var inner='<div class="hm"><div>'+(e.date?fmtDate(e.date):'日付なし')+(e.base?'　登録時':'')+'</div><div>'+(e.note?esc(e.note):(e.base?'この登録の単価':''))+'</div></div><div class="hp"><b>'+yen(e.p)+'</b> /'+esc(e.per)+(hasContent(it)?'<div style="font-size:12px;color:var(--mute)">'+yen(e.p/it.bqty)+' /'+esc(it.bunit)+'</div>':'')+'<div style="font-size:12px">'+pctTxt(e.p,e.prev)+'</div></div>';
     h+=e.base?'<li>'+inner+'</li>':'<li><button data-phedit="'+esc(e.id)+'">'+inner+'</button></li>';
   });
   return h+'</ul></div>';
@@ -372,10 +381,10 @@ function histHtml(it){
   var key=norm(it.title);
   var same=items.filter(function(o){return o.id!==it.id&&norm(o.title)===key}).sort(function(a,b){return (b.date||"").localeCompare(a.date||"")});
   if(!same.length)return "";
-  var up=unitPrice(it),useUnit=!!up;
+  var up=cmpUnit(it),useUnit=!!up;
   var vals=[];
   if(up)vals.push({p:up.p,per:up.per});
-  same.forEach(function(o){var u=unitPrice(o);if(useUnit&&u&&u.per===up.per)vals.push({p:u.p,per:u.per})});
+  same.forEach(function(o){var u=cmpUnit(o);if(useUnit&&u&&u.per===up.per)vals.push({p:u.p,per:u.per})});
   var sum="";
   if(useUnit&&vals.length>=2){var mn=Math.min.apply(null,vals.map(function(v){return v.p})),mx=Math.max.apply(null,vals.map(function(v){return v.p}));
     sum='<p class="histsum">単価（/'+esc(up.per)+'）の幅：<b>'+yen(mn)+'</b> 〜 <b>'+yen(mx)+'</b>（この価格を含む'+vals.length+'件）</p>'}
@@ -383,7 +392,7 @@ function histHtml(it){
     if(all.length>=2)sum='<p class="histsum">金額の幅：<b>'+yen(Math.min.apply(null,all))+'</b> 〜 <b>'+yen(Math.max.apply(null,all))+'</b>（この価格を含む'+all.length+'件）</p>'}
   var h='<div class="sec"><h3>同じ名前の価格履歴（'+same.length+'件）</h3>'+sum+'<ul class="hist">';
   same.forEach(function(o){
-    var u=unitPrice(o),d="";
+    var u=cmpUnit(o),d="";
     if(up&&u&&u.per===up.per&&u.p>0){var pc=Math.round((up.p-u.p)/u.p*100);d=' <span class="diff '+(pc>0?'up':'down')+'">今回は'+(pc>0?'+':'')+pc+'%</span>';if(pc===0)d=""}
     h+='<li><button data-open="'+esc(o.id)+'"><div class="hm"><div>'+esc(fmtYM(o.date))+'　'+esc([o.target,o.vendor].filter(Boolean).join("・")||"-")+'</div><div>'+esc(o.kind||"")+' '+qtyStr(o.qty)+esc(o.unit||"")+'</div></div>'+
       '<div class="hp"><b>'+(eff(o)?yen(eff(o).v):'-')+'</b><div style="font-size:12px;color:var(--mute)">'+(u?yen(u.p)+'/'+esc(u.per):'')+d+'</div></div></button></li>';
@@ -439,10 +448,13 @@ function syncForm(){
 function updateCalc(){
   var e=document.getElementById("i-calc");if(!e)return;
   var unit=document.getElementById("i-unit").value;
-  var bb=document.getElementById("i-bbox");if(bb)bb.style.display=unit==="式"?"":"none";
+  var bb=document.getElementById("i-bbox");if(bb)bb.style.display="";
   var o={total:toNum(document.getElementById("i-total").value),actual:toNum(document.getElementById("i-actual").value),final:toNum(document.getElementById("i-final").value),qty:toNum(document.getElementById("i-qty").value),unit:unit,bqty:toNum(document.getElementById("i-bqty").value),bunit:document.getElementById("i-bunit").value};
   var u=unitPrice(o);
   e.innerHTML=u?'単価 <b>'+yen(u.p)+' /'+esc(u.per)+'</b>（'+eff(o).name+'から自動計算）':(unit==="式"?'1式の内訳（台数など）を入れると、単価を自動計算します。':'金額と数量を入れると、単価を自動計算します。');
+  if(u&&hasContent(o)){var s2=subPrice(o);e.innerHTML='1'+esc(u.per)+'の値段 <b>'+yen(u.p)+' /'+esc(u.per)+'</b><br>1'+esc(s2.per)+'あたりの単価 <b>'+yen(s2.p)+' /'+esc(s2.per)+'</b>（'+eff(o).name+'から自動計算）'}
+  var bl=document.getElementById("i-bl");if(bl)bl.textContent=unit==="式"?"1式の内訳数量（任意）":"内容量：1"+unit+"あたり（任意）";
+  var bi=document.getElementById("i-bqty");if(bi)bi.placeholder=unit==="式"?"例：8":"例：10（1"+unit+"が10キロ）";
 }
 function renderDlg(){
   var d=view.dlg,h='<div class="scrim" data-act="dlgclose"><div class="sheet" role="dialog" aria-modal="true">';
@@ -457,7 +469,7 @@ function renderDlg(){
     h+='<div class="grp"><b>金額・数量</b><div class="two"><label>見積金額（基本見積・円）<input id="i-total" inputmode="numeric" value="'+esc(f.total)+'" placeholder="例：1850000"></label><label>税（3つの金額に共通）<select id="i-tax"><option value="excl"'+(f.tax!=="incl"?' selected':'')+'>税抜</option><option value="incl"'+(f.tax==="incl"?' selected':'')+'>税込</option></select></label></div>'+
       '<div class="two"><label>実施価格（円）<input id="i-actual" inputmode="numeric" value="'+esc(f.actual)+'" placeholder="実施したときの金額"></label><label>最終価格（円）<input id="i-final" inputmode="numeric" value="'+esc(f.final)+'" placeholder="最終的に確定した金額"></label></div>'+
       '<div class="two"><label>数量<input id="i-qty" inputmode="decimal" value="'+esc(f.qty)+'"></label><label>単位<select id="i-unit">'+opt(settings.units,f.unit)+'</select></label></div>'+
-      '<div id="i-bbox" class="two"><label>1式の内訳数量（任意）<input id="i-bqty" inputmode="decimal" value="'+esc(f.bqty)+'" placeholder="例：8"></label><label>内訳の単位<select id="i-bunit">'+opt(settings.units.filter(function(u){return u!=="式"}),f.bunit)+'</select></label></div>'+
+      '<div id="i-bbox" class="two"><label><span id="i-bl">'+(f.unit==="式"?'1式の内訳数量（任意）':'内容量：1'+esc(f.unit)+'あたり（任意）')+'</span><input id="i-bqty" inputmode="decimal" value="'+esc(f.bqty)+'" placeholder="'+(f.unit==="式"?'例：8':'例：10')+'"></label><label>内容・内訳の単位<select id="i-bunit">'+opt(settings.units.filter(function(u){return u!=="式"}),f.bunit)+'</select></label></div>'+
       '<div class="calc" id="i-calc"></div></div>';
     h+='<label>メモ<textarea id="i-memo" style="min-height:60px">'+esc(f.memo)+'</textarea></label>';
     h+='<div><div style="font-size:13px;color:var(--mute)">添付（見積書の写真・PDF）</div><div class="thumbs">'+f.atts.map(function(a,i){return attThumb(a,'data-attf="'+i+'"','<button class="x" data-rmatt="'+i+'" aria-label="外す" type="button">×</button>')}).join("")+
@@ -512,8 +524,8 @@ function stampName(){var d=new Date();return d.getFullYear()+pad(d.getMonth()+1)
 function markBackup(){settings.lastBackup=nowIso();save()}
 function tsvList(list){
   function c(x){return String(x==null?"":x).replace(/[\t\r\n]+/g," ")}
-  var rows=[["日付","種別","分類","名前","対象","業者名","担当者","詳細","数量","単位","見積金額","実施価格","最終価格","税","単価","単価の単位","メモ"]];
-  list.forEach(function(it){var u=unitPrice(it);rows.push([it.date,it.kind,it.cat,it.title,it.target,it.vendor,it.contact,it.detail,it.qty,it.unit,it.total,it.actual,it.final,taxLabel(it),u?Math.round(u.p):"",u?u.per:"",it.memo])});
+  var rows=[["日付","種別","分類","名前","対象","業者名","担当者","詳細","数量","単位","見積金額","実施価格","最終価格","税","単価","単価の単位","メモ","内容量（1単位あたり）","内容量の単位","内容量あたり単価"]];
+  list.forEach(function(it){var u=unitPrice(it);rows.push([it.date,it.kind,it.cat,it.title,it.target,it.vendor,it.contact,it.detail,it.qty,it.unit,it.total,it.actual,it.final,taxLabel(it),u?Math.round(u.p):"",u?u.per:"",it.memo,hasContent(it)?it.bqty:"",hasContent(it)?it.bunit:"",subPrice(it)?Math.round(subPrice(it).p*100)/100:""])});
   return rows.map(function(r){return r.map(c).join("\t")}).join("\n");
 }
 function copyText(txt,title,btn){
@@ -562,17 +574,17 @@ function sheetXml(rows,widths,styleFn){
 }
 var STYLES_XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Meiryo UI"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Meiryo UI"/></font><font><b/><sz val="11"/><name val="Meiryo UI"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6F8B"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 
-var XCOLS=["日付","種別","分類","名前","対象","業者名","担当者","詳細","数量","単位","見積金額","実施価格","最終価格","税","単価","単価の単位","メモ","添付"];
+var XCOLS=["日付","種別","分類","名前","対象","業者名","担当者","詳細","数量","単位","見積金額","実施価格","最終価格","税","単価","単価の単位","メモ","添付","内容量（1単位あたり）","内容量の単位","内容量あたり単価"];
 function itemRowsX(list){
   var rows=[XCOLS];
   list.forEach(function(it){var u=unitPrice(it);
-    rows.push([it.date?fmtDate(it.date):"",it.kind||"",it.cat||"未分類",it.title,it.target||"",it.vendor||"",it.contact||"",it.detail||"",it.qty==null?"":it.qty,it.unit||"",it.total==null?"":it.total,it.actual==null?"":it.actual,it.final==null?"":it.final,taxLabel(it),u?Math.round(u.p):"",u?u.per:"",it.memo||"",(it.atts&&it.atts.length)?it.atts.length+"枚":""])});
+    rows.push([it.date?fmtDate(it.date):"",it.kind||"",it.cat||"未分類",it.title,it.target||"",it.vendor||"",it.contact||"",it.detail||"",it.qty==null?"":it.qty,it.unit||"",it.total==null?"":it.total,it.actual==null?"":it.actual,it.final==null?"":it.final,taxLabel(it),u?Math.round(u.p):"",u?u.per:"",it.memo||"",(it.atts&&it.atts.length)?it.atts.length+"枚":"",hasContent(it)?it.bqty:"",hasContent(it)?it.bunit:"",subPrice(it)?Math.round(subPrice(it).p*100)/100:""])});
   return rows;
 }
 function sheetNameX(b,used){b=String(b).replace(/[\[\]:*?\/\\]/g,"").slice(0,28)||"シート";var n=b,i=2;while(used[n]){n=b+"_"+i;i++}used[n]=1;return n}
 function buildXlsx(list){
-  var used={},sheets=[],W=[16,12,10,30,10,14,10,40,8,6,12,12,12,6,10,8,30,6];
-  function sty(r,ci){return r===0?1:(ci===7||ci===16?3:(ci===8||(ci>=10&&ci<=12)||ci===14?4:0))}
+  var used={},sheets=[],W=[16,12,10,30,10,14,10,40,8,6,12,12,12,6,10,8,30,6,10,8,12];
+  function sty(r,ci){return r===0?1:(ci===7||ci===16?3:(ci===8||(ci>=10&&ci<=12)||ci===14||ci===18||ci===20?4:0))}
   function add(name,arr){sheets.push({name:sheetNameX(name,used),xml:sheetXml(itemRowsX(arr),W,sty)})}
   add("全件",list);
   var pr=[["名前","対象","業者名","日付","区分","単価","単価の単位","前回からの増減（円）","増減率（%）","メモ"]];
@@ -762,7 +774,7 @@ app.addEventListener("click",function(e){
     if(SAMPLE)view.dlg={type:"msg",text:"プレビュー画面ではファイルの保存ができません。本番版（ホーム画面のアプリ）では、ファイルとして保存されます。ここでは「バックアップをコピー」を使ってください。"};
     else markBackup();
     render();return}
-  if(act==="restoreyes"){var d0=view.dlg.data;items=d0.items;if(d0.settings)settings=Object.assign({},DEFAULT_SETTINGS,d0.settings);view.dlg=null;view.catf="all";save();render();return}
+  if(act==="restoreyes"){var d0=view.dlg.data;items=d0.items;if(d0.settings){settings=Object.assign({},DEFAULT_SETTINGS,d0.settings);if(!d0.settings.unitsV)settings.unitsV=0;fixUnits()}view.dlg=null;view.catf="all";save();render();return}
   if(act==="mdopen"){view.dlg={type:"mdin"};render();return}
   if(act==="mdparse"){var tx=document.getElementById("md-text").value;if(!tx.trim()){document.getElementById("md-text").focus();return}mdShow(tx);return}
   if(act==="mdyes"){
@@ -791,7 +803,7 @@ function saveItem(){
   if(total==null&&actual==null&&fin==null){document.getElementById("i-total").focus();return}
   var qty=toNum(f.qty),bqty=toNum(f.bqty);
   var rec={title:title,cat:f.cat,kind:f.kind,date:f.date,target:f.target.trim(),vendor:f.vendor.trim(),contact:f.contact.trim(),detail:f.detail.trim(),
-    total:total,actual:actual,final:fin,tax:f.tax,qty:qty==null?1:qty,unit:f.unit,bqty:f.unit==="式"&&bqty>0?bqty:null,bunit:f.bunit,memo:f.memo.trim(),atts:f.atts.slice()};
+    total:total,actual:actual,final:fin,tax:f.tax,qty:qty==null?1:qty,unit:f.unit,bqty:bqty>0?bqty:null,bunit:f.bunit,memo:f.memo.trim(),atts:f.atts.slice()};
   if(f.id){var it=find(f.id);Object.assign(it,rec,{updated:nowIso()});view.id=it.id}
   else{var n=Object.assign({id:uid(),created:nowIso(),updated:nowIso()},rec);items.push(n);view.id=n.id;view.name="detail"}
   view.dlg=null;save();render();window.scrollTo(0,0);
